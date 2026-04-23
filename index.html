@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Teeth of the Devil</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,700;1,400;1,700&family=Lora:ital,wght@0,400;0,500;1,400;1,500&family=Bebas+Neue&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --black:#0a0a0a; --deep:#111014; --surface:#161419; --bone:#f0ebe2;
+    --bone-dim:#c8c0b0; --red:#c0392b; --red-bright:#e74c3c; --red-dim:#7a1a14;
+    --gold:#b8960c; --gold-light:#d4af37;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{background:var(--black);font-family:'Lora',Georgia,serif;color:var(--bone);min-height:100vh;overflow-x:hidden;}
+
+  #cover{min-height:100vh;background:var(--black);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4rem 2rem;position:relative;overflow:hidden;}
+  #cover::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 30%,rgba(192,57,43,0.18) 0%,transparent 65%),radial-gradient(ellipse at 80% 80%,rgba(184,150,12,0.06) 0%,transparent 50%);pointer-events:none;}
+  #cover::after{content:'';position:absolute;bottom:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,var(--red-dim),transparent);}
+  .cover-rule{width:60px;height:1px;background:linear-gradient(to right,transparent,var(--red),transparent);margin-bottom:2rem;}
+  .cover-eyebrow{font-family:'Bebas Neue',sans-serif;color:var(--red);font-size:11px;letter-spacing:0.5em;margin-bottom:2.5rem;opacity:0.8;}
+  .cover-title{font-family:'Playfair Display',serif;color:var(--bone);font-size:clamp(3.5rem,10vw,7rem);text-align:center;line-height:0.95;font-weight:700;}
+  .cover-title .teeth{display:block;font-style:italic;}
+  .cover-title .of-the{display:block;font-size:0.35em;letter-spacing:0.4em;font-style:normal;color:var(--bone-dim);font-weight:400;margin:0.3em 0;font-family:'Bebas Neue',sans-serif;}
+  .cover-title .devil{display:block;color:var(--red);font-style:italic;}
+  .cover-div{width:180px;height:1px;margin:2.5rem 0;background:linear-gradient(to right,transparent,var(--red-dim),var(--red),var(--red-dim),transparent);}
+  .cover-tagline{font-family:'Lora',serif;font-style:italic;color:var(--bone-dim);font-size:15px;text-align:center;max-width:420px;line-height:1.9;}
+  .cover-meta{margin-top:3rem;display:flex;gap:2.5rem;align-items:center;flex-wrap:wrap;justify-content:center;}
+  .cmi{text-align:center;}
+  .cmi .lbl{font-family:'Bebas Neue',sans-serif;font-size:9px;letter-spacing:0.4em;color:rgba(192,57,43,0.5);display:block;margin-bottom:5px;}
+  .cmi .val{font-family:'Lora',serif;font-size:13px;color:var(--bone-dim);font-style:italic;}
+  .cdot{color:var(--red-dim);font-size:6px;}
+  .prog-wrap{margin-top:3rem;width:100%;max-width:300px;text-align:center;}
+  .prog-lbl{font-family:'Bebas Neue',sans-serif;font-size:9px;letter-spacing:0.35em;color:rgba(192,57,43,0.45);display:block;margin-bottom:8px;}
+  .prog-track{height:1px;background:rgba(192,57,43,0.15);}
+  .prog-fill{height:100%;background:linear-gradient(to right,var(--red-dim),var(--red));transition:width 0.5s;}
+  .prog-pct{font-family:'Lora',serif;font-size:12px;color:rgba(192,57,43,0.4);margin-top:6px;display:block;font-style:italic;}
+
+  #chapter-list{background:var(--deep);padding:4rem 2rem;max-width:720px;margin:0 auto;}
+  .sec-head{font-family:'Bebas Neue',sans-serif;font-size:11px;letter-spacing:0.5em;color:var(--red);margin-bottom:2.5rem;display:flex;align-items:center;gap:1rem;}
+  .sec-head::after{content:'';flex:1;height:1px;background:linear-gradient(to right,var(--red-dim),transparent);opacity:0.4;}
+  .chi{display:flex;align-items:baseline;gap:1rem;padding:0.9rem 0;border-bottom:1px solid rgba(240,235,226,0.05);cursor:pointer;transition:all 0.2s;}
+  .chi:hover .cht{color:var(--red-bright);}
+  .chi:hover .chn{color:var(--red);}
+  .chi.locked{cursor:default;opacity:0.3;}
+  .chi.locked:hover .cht{color:var(--bone);}
+  .chn{font-family:'Bebas Neue',sans-serif;font-size:11px;letter-spacing:0.2em;color:var(--red-dim);min-width:65px;transition:color 0.2s;}
+  .cht{font-family:'Playfair Display',serif;font-size:17px;font-style:italic;color:var(--bone);flex:1;transition:color 0.2s;}
+  .chs{font-family:'Bebas Neue',sans-serif;font-size:10px;letter-spacing:0.15em;color:rgba(240,235,226,0.2);}
+  .chs.av{color:var(--red);opacity:0.7;}
+
+  #reader{display:none;min-height:100vh;background:var(--deep);}
+  .rnav{background:var(--black);padding:0.9rem 2rem;display:flex;align-items:center;justify-content:space-between;gap:1rem;border-bottom:1px solid rgba(192,57,43,0.15);}
+  .rnav-title{font-family:'Playfair Display',serif;color:var(--red);font-size:14px;font-style:italic;}
+  .rbtn{background:transparent;border:1px solid rgba(192,57,43,0.3);color:rgba(192,57,43,0.6);font-family:'Bebas Neue',sans-serif;font-size:10px;letter-spacing:0.25em;padding:0.4rem 1rem;cursor:pointer;transition:all 0.2s;}
+  .rbtn:hover:not(:disabled){border-color:var(--red);color:var(--red);}
+  .rbtn:disabled{opacity:0.15;cursor:default;}
+  .rcontent{max-width:660px;margin:0 auto;padding:4rem 2rem 6rem;}
+  .chdr{text-align:center;margin-bottom:3.5rem;padding-bottom:2.5rem;border-bottom:1px solid rgba(192,57,43,0.12);}
+  .chey{font-family:'Bebas Neue',sans-serif;font-size:10px;letter-spacing:0.5em;color:var(--red);margin-bottom:1rem;opacity:0.7;}
+  .chhd{font-family:'Playfair Display',serif;font-size:clamp(1.8rem,4vw,2.8rem);color:var(--bone);line-height:1.15;font-style:italic;margin-bottom:0.75rem;}
+  .chorn{color:var(--red);font-size:14px;opacity:0.4;letter-spacing:0.6em;}
+  .chbody{font-family:'Lora',serif;font-size:18px;line-height:1.95;color:#d8d0c0;text-align:justify;}
+  .chbody p{margin-bottom:1.5em;}
+  .chbody p:first-of-type::first-letter{font-family:'Playfair Display',serif;font-size:4em;float:left;line-height:0.8;margin:0.05em 0.12em 0 0;color:var(--red);font-weight:700;}
+  .chbody em{color:var(--red-bright);font-style:italic;}
+  .chbody strong{color:var(--bone);font-weight:500;}
+  .chbody .reveal{border-left:2px solid var(--red-dim);padding-left:1.25rem;margin:2rem 0;font-style:italic;color:var(--bone-dim);}
+  .chend{text-align:center;margin-top:4rem;padding-top:2rem;border-top:1px solid rgba(192,57,43,0.08);}
+  .chend .orn{font-size:12px;color:var(--red);letter-spacing:0.6em;opacity:0.35;display:block;margin-bottom:1rem;}
+  .rbnav{display:flex;justify-content:space-between;margin-top:3rem;gap:1rem;}
+  .rbbtn{background:transparent;border:1px solid rgba(240,235,226,0.1);color:var(--bone-dim);font-family:'Bebas Neue',sans-serif;font-size:10px;letter-spacing:0.2em;padding:0.65rem 1.5rem;cursor:pointer;transition:all 0.2s;}
+  .rbbtn:hover:not(:disabled){border-color:var(--red);color:var(--red);}
+  .rbbtn:disabled{opacity:0.15;cursor:default;}
+  ::-webkit-scrollbar{width:5px;}
+  ::-webkit-scrollbar-track{background:var(--black);}
+  ::-webkit-scrollbar-thumb{background:rgba(192,57,43,0.3);border-radius:3px;}
+  .fade-in{animation:fi 0.5s ease forwards;}
+  @keyframes fi{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:translateY(0);}}
+  @media(max-width:600px){.cover-meta{gap:1.5rem;}.rnav{padding:0.75rem 1rem;}.rcontent{padding:2.5rem 1.25rem 5rem;}.chbody{font-size:16px;}}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="cover">
+    <div class="cover-rule"></div>
+    <p class="cover-eyebrow">&#9632; &nbsp; A novel &nbsp; &#9632;</p>
+    <h1 class="cover-title">
+      <span class="teeth">Teeth</span>
+      <span class="of-the">of the</span>
+      <span class="devil">Devil</span>
+    </h1>
+    <div class="cover-div"></div>
+    <p class="cover-tagline">Rome. A collision on a rain-slicked street. A man who should have let her go. A woman who had planned every single second of it.</p>
+    <div class="cover-meta">
+      <div class="cmi"><span class="lbl">Setting</span><span class="val">Rome, Italy</span></div>
+      <span class="cdot">&#9632;</span>
+      <div class="cmi"><span class="lbl">Genre</span><span class="val">Mafia · Dark Romance</span></div>
+      <span class="cdot">&#9632;</span>
+      <div class="cmi"><span class="lbl">Chapters</span><span class="val" id="avail-count">30</span></div>
+    </div>
+    <div class="prog-wrap">
+      <span class="prog-lbl">Reading progress</span>
+      <div class="prog-track"><div class="prog-fill" id="prog-fill" style="width:0%"></div></div>
+      <span class="prog-pct" id="prog-pct">0 of 30 chapters</span>
+    </div>
+  </div>
+  <div id="chapter-list">
+    <p class="sec-head">Chapters</p>
+    <div id="ch-container"></div>
+  </div>
+  <div id="reader">
+    <nav class="rnav">
+      <button class="rbtn" onclick="showCover()">&#8592; Contents</button>
+      <span class="rnav-title" id="rnav-title">Teeth of the Devil</span>
+      <div style="display:flex;gap:8px;">
+        <button class="rbtn" id="prev-btn" onclick="prevCh()">Prev</button>
+        <button class="rbtn" id="next-btn" onclick="nextCh()">Next</button>
+      </div>
+    </nav>
+    <div class="rcontent fade-in" id="rcontent"></div>
+  </div>
+</div>
+
+<script>
+const TOTAL = 30;
+const chapters = [
+  {
+    num:1, title:'The wrong corner', act:'Act I',
+    content:`<p>She stepped off the pavement at exactly the wrong moment.</p>
+<p>That was how it would be reported, later, to the people who needed to know — an accident, a momentary lapse of attention on a wet November evening in Prati, a woman distracted by her phone stepping directly into the path of a black car moving faster than the rain-slicked street allowed for. The car braked. The woman went down. Her phone skidded across the cobblestones and came to rest against the opposite kerb, screen cracked, still lit.</p>
+<p>The man who stepped out of the car was not the driver. He was the passenger — tall, dark coat, an expression of controlled irritation that shifted into something more careful when he saw her on the ground.</p>
+<p>"Don't move," he said, which was the first thing Dante Ricci had ever said to her, and which she would think about later with a private and complicated amusement.</p>
+<p>"I'm fine," said Valentina, which was true, because she had fallen deliberately and knew how to fall without injury, something she had learned at twenty-two from a woman in a basement training facility in Naples who had taught her seventeen ways to make an accident look real.</p>
+<p>She let him help her up anyway. She let him take her arm. She let her ankle give slightly when she tested her weight on it — not dramatically, just enough — and she watched his face make the calculation she had been counting on: a woman alone, wet, hurt, on a dark street, because of his car.</p>
+<p>"My driver will take you to a hospital," he said.</p>
+<p>"I don't need a hospital," she said. She looked up at him — she had to look up; he was considerably taller than she had estimated from the surveillance photographs — and she did the thing she had rehearsed, which was to be entirely herself, just herself, no performance layered on top, because the briefing had been very clear: this man could read performance. The only way to fool him was to not perform at all.</p>
+<p>So she simply looked at him. Wet, slightly stunned-seeming, a strand of dark hair across her face that she did not move because the impulse to move it would be performance and she had decided not to perform.</p>
+<p>He moved it. He reached out — a swift, unconscious gesture — and moved the hair from her face, and then seemed to become aware of what he had done and withdrew his hand with the specific quality of a man who has surprised himself.</p>
+<p>"Come inside," he said. "There's a bar two streets from here. You can sit down, at minimum."</p>
+<p>"You don't need to —"</p>
+<p>"My car hit you," he said flatly. "I am not leaving you on a wet street." He looked at her with dark eyes that were, even in the dim light of a Roman November evening, the most attentive eyes she had ever had directed at her. "Come inside."</p>
+<p>She let him lead her to the bar. She let him order brandy she did not want. She told him her name was Valentina. She said she had been in Rome for two weeks, recently moved from Milan, working in art consulting. All of this was true — the cover had been built on foundations of truth wherever possible, precisely because this man required it.</p>
+<p>He told her his name. She acted as though it meant nothing. She had been practicing this since the briefing — the specific neutrality of a woman who does not know that the man across from her is one of the most dangerous people in the city, who treats him simply as a man, who does not give him the particular deference that everyone else in his world offered automatically.</p>
+<p>He noticed. She could see him notice, the fractional adjustment in his attention, the additional degree of interest. The absence of recognition was itself the hook.</p>
+<p>The brandy arrived. She wrapped her hands around the glass and looked at him across the small table and told herself: <em>this is the beginning.</em></p>
+<p>She was right. She simply did not know yet what it was the beginning of.</p>`
+  },
+  {
+    num:2, title:'His name in her mouth', act:'Act I',
+    content:`<p>He drove her home. This had not been in the plan — the bar, the brandy, the exchange of numbers had been the plan; the rest was to happen gradually, over days and weeks, the slow accumulation of accidental proximity that was in fact not accidental at all.</p>
+<p>But he drove her home, and she let him, because refusal would have been a choice about him specifically and Valentina was not yet someone who made choices about him specifically. She was someone who allowed things to unfold. She was very good at this.</p>
+<p>The car was silent and warm and smelled of leather and, faintly, of the particular cologne she had noted in the briefing materials — one of his bodyguard's reports had mentioned it, an observation that had seemed irrelevant at the time and now seemed very specific and somehow too real.</p>
+<p>"You're not from Rome," he said. Not a question.</p>
+<p>"Milan," she said. "I told you."</p>
+<p>"Before Milan."</p>
+<p>She looked at him. "Naples," she said, which was true. "You can tell?"</p>
+<p>"The way you say certain words." His eyes were on the road. "Naples is in the voice for a long time."</p>
+<p>"And Rome?" she said. "Is Rome in yours?"</p>
+<p>He glanced at her — just briefly, the swift sideways look of a driver who is also doing something else. "Rome is in everything about me," he said, and said it without pride or complaint, as a simple fact of what he was.</p>
+<p>She filed this. She filed everything, still, with the automatic precision of her training. But she noticed, distantly, that filing it felt different from this side of the car — different from the way she'd filed the surveillance photographs and the briefing notes, which had been clinical and had felt clinical. Filing the way he said <em>Rome is in everything about me</em> felt like keeping something for herself. Like it was hers to have rather than the mission's to use.</p>
+<p>She noted this and categorised it as an early sign of cover integration — the natural consequence of being close to a target and allowing genuine responses alongside the strategic ones. It was manageable. It was expected.</p>
+<p>"This is me," she said, when the car reached her building.</p>
+<p>He looked at the building. Said nothing. She had chosen it carefully — a good address, nothing showy, the apartment of a woman who had taste and modest means and had not yet made her mark on the city. A plausible person. A person he might find interesting precisely because she was not trying to impress him.</p>
+<p>"Thank you," she said. "For the brandy and the car. I'm sorry about stepping into the road."</p>
+<p>"Don't apologise," he said. "My driver was moving too fast for the street." A pause. "Are you sure the ankle is —"</p>
+<p>"It's fine. Truly." She opened the door. The November cold came in. "Good night, Dante."</p>
+<p>His name in her mouth. She had been waiting to use it — to see what it felt like to use his actual name, not the target designation, not Ricci, but the name he had been given and carried since before he was any of the things the briefing said he was. It felt — more personal than she had intended. She filed this too, and got out of the car, and did not look back.</p>
+<p>Inside the building, in the lift, she took out her phone and sent a single message to a number only one person had: <em>Contact made. Proceeding as planned.</em></p>
+<p>Then she went upstairs and made tea and stood at the window and looked at Rome in the rain, and she thought about dark eyes that noticed things, and she told herself it was professional interest and nothing else, and believed it, mostly, on that first November night.</p>`
+  },
+  {
+    num:3, title:'The second accident', act:'Act I',
+    content:`<p>He called three days later.</p>
+<p>She had engineered the second encounter before he called — a Tuesday morning, the coffee bar on Via della Croce that she knew he used when he was in this part of the city, a timing so precise it required forty minutes of positioning on her part and looked, from the outside, like two people who simply moved through the same city and kept finding each other. She was reading a newspaper at a corner table when he came in. She looked up. He stopped. He looked at her with the expression she was beginning to recognise as his version of surprise — not wide-eyed, not demonstrative, simply a quality of increased attention, the focus of a man who has just registered something unexpected.</p>
+<p>"You," he said.</p>
+<p>"Me," she agreed. "Small city."</p>
+<p>"Rome is not a small city."</p>
+<p>"No," she said. "But it has habits. People who live here fall into the same streets at the same hours. It starts to feel smaller than it is."</p>
+<p>He ordered his espresso — she had known he would order espresso, drunk standing up, the way Romans drink it — and then, instead of drinking it at the bar as was the custom, he brought it to her table and sat down without asking. She found this more interesting than she had expected. He was a man who did not ask permission for things he had decided to do. She had known this from the files. Knowing it and experiencing it were different.</p>
+<p>"The ankle," he said.</p>
+<p>"Better." She showed him, under the table — moved the foot in a small circle, no hesitation. "No lasting damage."</p>
+<p>"Good." He drank his espresso. He looked at the street through the glass with the particular quality of attention he brought to everything — present, taking in detail, not restless. "What are you reading?"</p>
+<p>She told him. An article about a disputed attribution — a painting in a private collection that two scholars had been arguing over for fifteen years, each with compelling evidence, neither able to close the case. She had chosen the article deliberately but she was also genuinely interested in it, which was the Valentina of the cover and the Valentina underneath the cover being, for the moment, the same person.</p>
+<p>He read the headline over the fold of the paper. "Which side do you take?"</p>
+<p>"Neither," she said. "I think they're both right about different things and they've made the mistake of assuming the question has one answer."</p>
+<p>He looked at her. "Most questions don't have one answer."</p>
+<p>"No," she agreed. "But most people find that intolerable and pick a side anyway."</p>
+<p>He finished his espresso. He set the cup down with a small precise click. "Have dinner with me," he said. Not a question — but not a command either. The thing between the two, which she was beginning to understand was simply how he spoke when he had decided something and saw no reason to dress the decision as uncertainty.</p>
+<p>She looked at her newspaper. She took the appropriate moment — not too long, not too short — and then she looked at him with the expression she had decided would be Valentina's expression for things she was genuinely uncertain about: open, slightly cautious, not performing reluctance but actually experiencing a version of it, because sitting across from Dante Ricci at a coffee bar on a Tuesday morning she found that the version of reluctance she was feeling was not entirely strategic.</p>
+<p>"All right," she said.</p>
+<p>"Friday," he said. "I'll send a car."</p>
+<p>He left. She sat with the newspaper and the cooling coffee and she counted the engineering: the street on the first night, the coffee bar today, and soon the dinner. Each step placed like stones across a river, each one solid, each one looking like chance to anyone watching.</p>
+<p>She was very good at this.</p>
+<p>She reminded herself of this, firmly, and turned back to the article about the painting with two possible truths, and did not think about dark eyes drinking espresso at her table without asking permission.</p>`
+  },
+  {
+    num:4, title:'Friday', act:'Act I',
+    content:`<p>The restaurant was the kind that had no sign outside — the kind you knew about because someone who knew about things had told you, the kind that existed in Rome in the interstices of the official city, in a courtyard behind a church, reached through an unmarked door.</p>
+<p>He was already there when she arrived. He stood when she came in — a gesture so natural and so entirely without performance that it registered in her body as something entirely separate from her assessment of it. She sat across from him and the candle between them made the room smaller than it was and she reminded herself, silently and precisely, of the mission.</p>
+<p>They talked for three hours.</p>
+<p>This was both according to plan and nothing like the plan. According to plan: she was to establish emotional connection, create the impression of intellectual intimacy, make him feel seen in the specific way that powerful men who were surrounded by people afraid of them rarely felt seen. Not according to plan: she found herself in an actual conversation, not a managed one, the kind of conversation where you say things you had not intended to say because the other person has responded to something in a way that pulls the next thought out of you before you can examine it.</p>
+<p>He talked about Rome — not its beauty or its history in the tourist sense, but its specific living texture, the way the same street meant different things at different hours, the way the city accumulated its dead and kept living anyway. She talked about Naples, about growing up in a city that was also like this — saturated with everything that had happened in it, carrying the weight of it without apparent effort.</p>
+<p>"You loved it," he said. "Naples. You love it still."</p>
+<p>"I do," she said, and this was true in the way most of what she said to him was true — not fabricated but selected, the real things she chose to show rather than the real things she kept.</p>
+<p>"Why did you leave?"</p>
+<p>"I needed to be somewhere no one knew my family," she said. The version of this that was true was: she had needed to be somewhere her cover would not be immediately recognised. The version of this that was also true, the older truth beneath it, was that she had always felt that the family had made her into a specific shape and she had sometimes wanted to exist in a place that didn't know that shape and would let her be other things. Both versions were accurate. She gave him the one that was real without giving him the one that was useful.</p>
+<p>"I understand that," he said, with a quality that told her he understood it more specifically than she could know.</p>
+<p>She did not ask him to elaborate. She had learned — was learning, in real time, which was unusual, she was not accustomed to learning from her targets — that he responded to space. That where most people would fill a silence with words, he used it. That the right response to something he had offered was not to pursue it but to receive it and let it sit.</p>
+<p>She sat with what he had said and let it sit. He looked at her across the candle with something she was not ready to name.</p>
+<p>At the end of the evening, he walked her to the car himself rather than sending the driver, and he said goodnight with a restraint that told her more than forwardness would have, and she went home and sat in the dark of her apartment and wrote her report and found that her hands were entirely steady and her mind was entirely professional and something underneath both of these things was humming at a frequency she did not have a name for yet.</p>
+<p>She named it, provisionally, <em>effective cover integration</em>, and went to sleep.</p>`
+  },
+  {
+    num:5, title:'What he notices', act:'Act I',
+    content:`<p>He noticed things about her that she had not intended him to notice.</p>
+<p>This was part of what made him different from the other marks she had worked — not a word she used aloud, not a word she liked, but the accurate one. Other men noticed the things she showed them: the surface, the style, the carefully calibrated impression. Dante noticed the edges. He noticed what she did not say as much as what she said. He noticed when she paused before answering and seemed to find the pauses more interesting than the answers.</p>
+<p>"You edit yourself," he said on their third dinner — a Thursday in December, his kitchen this time, which had been his suggestion and which she had understood as a significant elevation of trust, an invitation into private space. "Not dishonestly. But you make choices about what you say. You can see them being made."</p>
+<p>She looked at him across the kitchen table. "Everyone edits themselves."</p>
+<p>"Yes," he said. "But most people edit to manage how they appear. You edit to —" He paused. "You edit to protect something. Something you're keeping."</p>
+<p>She held his gaze. "You're very perceptive."</p>
+<p>"I am," he said, without false modesty. "It has occasionally been a problem."</p>
+<p>"A problem how?"</p>
+<p>"It is difficult to be surprised," he said. "And I find that I —" He stopped. He was looking at her with the expression that had no name yet. "I find that being around you I am occasionally surprised. Which is unusual."</p>
+<p>She processed this. <em>He is telling you that you interest him. This is what the plan required. This is working.</em> And beneath the processing, something else: the small and inconvenient truth that she was also occasionally surprised by him, and that this had not been in the plan and could not be entirely accounted for by cover integration.</p>
+<p>"What surprises you?" she asked.</p>
+<p>"The thing you're keeping," he said. He said it simply, not as a threat or an accusation, just as the honest answer to her question. "I haven't worked out what it is yet. But I will."</p>
+<p>She smiled — Valentina's smile, which was also her smile, which was the same smile. "I'll look forward to seeing you try."</p>
+<p>He made pasta. She watched him make it with the focus of someone studying for a different reason than she admitted to herself. His hands. The specific patience of a man doing something physical that required care. She had not expected the domestic version of him to be so — present. The files had given her the empire and the history. They had not prepared her for a man who made pasta from scratch on a Thursday night and seemed to find it a sufficient use of his time.</p>
+<p>"What?" he said, without looking up, because he had noticed her watching.</p>
+<p>"Nothing," she said. "You cook well."</p>
+<p>"My father's kitchen was the only safe room in our house," he said. The same thing — she would learn this, slowly — he said to everyone he decided to let in, the opening line of a story he gave in pieces to people he had decided mattered. "I learned everything about patience in that kitchen."</p>
+<p>She stored it. She also, underneath the storing, simply received it — the thing about his father, the word <em>safe,</em> the specific weight of a childhood described in terms of which rooms you could breathe in.</p>
+<p>She thought about her own childhood. Her own rooms. The way the Greco house had felt, always — purposeful. Everything in service of the family's needs. Everyone shaped by what the family required of them.</p>
+<p>She did not say any of this. But she felt, for the first time, the faint vertigo of proximity — of being close enough to someone that your own edges started to blur, started to become visible to yourself in ways they hadn't been before.</p>
+<p>She filed this under: <em>monitor.</em> And ate the pasta, which was extraordinary, and told him so, and watched him receive the compliment with the stillness of a man who did not need to be told he did things well but was not entirely indifferent to it either.</p>`
+  },
+  {
+    num:6, title:'December light', act:'Act I',
+    content:`<p>By December they had a rhythm and she had not planned the rhythm but she recognised it — the specific shape of two people who have begun to occupy the same frequency without quite deciding to.</p>
+<p>Tuesdays he was in Prati for work and she would be at the coffee bar at the time she knew he passed through. Thursdays, more often than not, ended up in his kitchen or occasionally in a restaurant he knew, always the unmarked kind, the Rome-behind-Rome kind. On the odd Sunday he would send a message — not a question, never quite a question, always just a statement of where he was and what he was doing, which she understood as an invitation and accepted or declined accordingly.</p>
+<p>She accepted most of them.</p>
+<p>This was strategically correct. Maximum proximity, maximum access, maximum opportunity to build toward the information she needed. She told herself this regularly, with the internal precision of someone running a calculation. The calculation was correct. She believed the calculation.</p>
+<p>She also went because she wanted to, and this was the part she was beginning to have more difficulty filing.</p>
+<p>One Sunday he took her to a rooftop — his building, a door she hadn't known existed, a staircase that came out above Piazza Navona with Rome spread beneath them in the December cold. She stood at the edge of the terrace and looked at ten thousand years of city and felt the wind take her breath and thought: <em>this is what the plan is for. Access. This kind of access. He is showing you the private city because the plan is working.</em></p>
+<p>"Why did you bring me here?" she asked.</p>
+<p>"Because you said you love Rome from a distance," he said. She had said this on the second dinner — he had remembered it precisely. "I thought you should see it from this distance."</p>
+<p>She turned to look at him. He was watching her face rather than the city, which she noticed and noted and also simply felt — the specific quality of being observed by someone who was looking for you rather than at you.</p>
+<p>"You remembered that," she said.</p>
+<p>"I remember most things you say," he said. As if this were obvious. As if it required no particular explanation.</p>
+<p>She turned back to the city so he would not see her face do the thing it was doing, which was not a Valentina-the-operative thing and was not a Valentina-of-the-cover thing but was simply a human face responding to being told that someone remembers what you say.</p>
+<p>She had spent a long time around people who used her words as data. This was the first time she could recall someone keeping them simply because they were hers.</p>
+<p>She stood at the edge of the rooftop with the December wind and Rome below her and the warmth of him a metre to her left and she thought, very clearly and very quietly and with a precision that frightened her: <em>this is going to be a problem.</em></p>
+<p>She did not send that to Conti. She filed it in the part of herself she was trying to keep separate, the part that was not the mission and not the cover but simply the woman who had stepped into a man's path on a wet November evening and had not, since that moment, entirely stepped back out of it.</p>`
+  },
+  {
+    num:7, title:'New Year', act:'Act I',
+    content:`<p>New Year's Eve he asked her to stay.</p>
+<p>Not in those words — he never used those exact words, she was learning, because he communicated things he wanted through arrangement rather than request, through the architecture of situations rather than explicit asks. He had planned a small gathering at the townhouse, a dozen people, and he had said, simply, "Don't leave at midnight. Stay." And then looked at her in the way that was not the gala-assessment look anymore but something considerably warmer and considerably less safe.</p>
+<p>She stayed.</p>
+<p>The gathering thinned over the course of the evening until by midnight there were four of them, and then two, and the two of them sat on the covered terrace with the remainder of a very good wine and the distant sound of fireworks somewhere over the Tiber.</p>
+<p>"What did you want," he said, "when you were young. Before the work, before Milan. What did you want to be."</p>
+<p>The question was asked simply, with the quality he brought to questions he actually cared about — not conversational, not filling silence, but real, the kind that required a real answer.</p>
+<p>She thought about it. The real answer and the cover answer were, in this case, not very different, which had been happening more frequently and which she was trying not to examine.</p>
+<p>"I wanted to understand things," she said. "Not do things — understand them. I was always more interested in why something was true than in using it." She paused. "I should have been a scholar, probably. I ended up in a different kind of analysis."</p>
+<p>"Art consulting is not analysis?" he said.</p>
+<p>"Not in the way I mean." She looked at the dark sky. "I mean the kind where you take a thing entirely apart to see what it's made of. Not to know the value of it. To know the nature of it."</p>
+<p>He was quiet. She had learned that his silences were active — he was doing something in them, processing, integrating, building toward something.</p>
+<p>"That's what you do with people," he said. "Take them apart to see what they're made of."</p>
+<p>She looked at him. She could not tell, for a moment, whether this was casual observation or something more pointed.</p>
+<p>"I suppose," she said carefully. "Doesn't everyone?"</p>
+<p>"No," he said. "Most people accept the surface. They're in a hurry. They have enough people in their lives already." He looked at her steadily. "You're not in a hurry."</p>
+<p>"No," she admitted.</p>
+<p>"Why not?"</p>
+<p>She looked at the wine glass. At her hands around it. She thought about why she was not in a hurry with him, and she found, beneath the obvious strategic answer, something she had not expected: that she did not want to hurry because the more she knew the more she found, and she was — she was not ready for the finding to stop. And this was not about the mission at all.</p>
+<p>"Because you're interesting," she said. The truth. The entire truth, in that particular moment, without any strategic layer.</p>
+<p>The fireworks cracked open somewhere over the river, red and gold against the black January sky, and Dante Ricci looked at her across the terrace and said nothing for a long moment, and then reached across and took her hand — simply, without ceremony — and held it, and they watched the new year arrive in silence, and she let him hold her hand and told herself it was according to plan and felt, for the first time, that the plan was something she was using as cover for something else entirely.</p>`
+  },
+  {
+    num:8, title:'His hands, her rules', act:'Act I',
+    content:`<p>January unfolded between them in the specific slow burn of two people who have decided something without saying it and are waiting for the moment to say it to arrive.</p>
+<p>He touched her with intention and restraint, which was, she was finding, considerably more difficult to manage than either alone. A hand at her back, crossing a threshold. His fingers briefly at her wrist when he was making a point. The way he stood close enough that the warmth of him was present without being insistent — close enough to be felt, far enough to require a choice.</p>
+<p>She was making the choice. She was making it repeatedly and consistently in the direction of staying close, which was correct strategically and was also, she had stopped pretending otherwise, correct personally, and the gap between those two things was narrowing in a way she monitored with the wary attention of someone watching water rise.</p>
+<p>In January he showed her more of his city. Not the famous Rome — she knew the famous Rome, had studied it as part of the cover and had genuinely loved it before the cover existed. The private Rome. The courtyard behind the church in the Ghetto with the cat who had lived beside the well for fifteen years. The restaurant in Prati where the owner had known his father. The specific bench in the Borghese gardens where he came alone when he needed to think, which he told her about without telling her why he was telling her, which she understood as the specific gift of a private person choosing to be less private.</p>
+<p>She was building a picture of him. This was the mission. The picture was becoming something she did not know what to do with.</p>
+<p>One afternoon she said something reckless — something about the loneliness of intelligence, about what it cost to see things clearly, about the specific isolation of being the person in the room who understood more than they were supposed to. She said it and immediately felt the exposure of it, the way you feel when you have said something true that you did not mean to say aloud.</p>
+<p>He looked at her for a long moment. "Yes," he said. Just yes. The word that contained: <em>I know this. I live this. I did not expect to meet someone who also knows it.</em></p>
+<p>She looked back at him and thought about all the things they were not saying and all the things they were saying instead and the increasingly thin line between the two.</p>
+<p>"Dante," she said. She used his name the way she had been using it — deliberately, specifically, knowing the weight of it in her mouth and giving it that weight. "What are we doing?"</p>
+<p>"I think you know," he said.</p>
+<p>"I want to hear you say it."</p>
+<p>He looked at her with the dark eyes that noticed everything. "I am taking my time," he said. "Because you are someone worth taking time with. Because you are — " He paused, and she watched him choose words with the precision he brought to everything. "Because the last thing I want to do is move too quickly and give you a reason to step back."</p>
+<p>She sat with this. The specific tenderness of it. The patience of it. The fact that his restraint was not about him — was entirely about her, about giving her the space to stay.</p>
+<p>She thought: <em>I should step back. This is the moment. The mission requires access, not this. This is beyond what the mission requires.</em></p>
+<p>She thought: <em>I am not going to step back.</em></p>
+<p>"Don't take too much time," she said.</p>
+<p>His expression shifted — the warmth, unguarded, just for a moment. "Good girl," he murmured, almost to himself, with a quality that went through her entirely and settled somewhere it had no right to settle.</p>
+<p>She filed it. She would think about it later, at length, in the dark of her apartment, which was what she had been doing with an increasing number of things about Dante Ricci — saving them for later, returning to them, which was not the behaviour of an operative managing a mark and was the behaviour of a woman who was beginning to keep things.</p>`
+  },
+  {
+    num:9, title:'The first time he kissed her', act:'Act I',
+    content:`<p>It happened on a Thursday in late January, in his kitchen, after dinner, when the wine was gone and the conversation had reached the specific warmth of very late evenings between people who have been slowly becoming something and have arrived at the edge of it.</p>
+<p>She had been standing at the window looking at the garden — the small internal garden, which she loved, had loved since the first time she saw it, dark and fragrant even in January with something evergreen growing along the walls. He came to stand beside her and she felt the warmth of him and did not move away, which had become her answer to the question he kept not quite asking.</p>
+<p>"Valentina," he said.</p>
+<p>She turned. He was close. She had known he was close and she had turned to him anyway, which was also an answer.</p>
+<p>He kissed her with the same quality he brought to everything — complete attention, no hurry, as if the moment were something he had been building toward with care and did not intend to rush now that it had arrived. His hand at her jaw, the angle of it precise and certain. The kiss itself was not tentative and not aggressive but something more exact than either — the kiss of someone who has thought about this and is now doing it and finds the doing as good as the thinking, which is not always the case.</p>
+<p>She kissed him back.</p>
+<p>She had kissed people before as part of the work and she had always known, during, the precise boundary between the work and the self. She had always known. It had always been clear.</p>
+<p>It was not clear now. She kissed him back and it was not strategy and it was not Valentina-the-cover and it was not anything she had been trained to produce or instructed to perform. It was her — the whole her, the underneath-of-the-cover her, the Naples her, the woman who had not been kissed by someone who was paying this quality of attention in a very long time, possibly ever.</p>
+<p>He pulled back slightly. Looked at her. His thumb moving against her cheekbone with the care of someone handling something precious.</p>
+<p>"Stay tonight," he said.</p>
+<p>She thought about Conti's last report request, three days overdue. She thought about the Ferrante name — the name she had come to Rome to find — still not found, still the objective, still the reason she was in this kitchen in this garden-adjacent room in this man's careful hands.</p>
+<p>"Not tonight," she said. Which was not the mission's answer. The mission's answer was yes. But she found that she could not say yes tonight — not because the mission required no but because she required no, because she needed one night in between the before and the after, one night to — she did not know precisely what she needed the night for. To be alone with the fact that she was in trouble. To let the trouble be real before she decided what to do about it.</p>
+<p>"All right," he said. He said it without disappointment, which was — she found this the most undoing thing of all — simply respectful. He took her coat from the hook and held it for her and walked her to the door and said good night with the restraint that was its own form of intimacy.</p>
+<p>She went home. She stood at the window for a long time. She did not write a report. She sat in the dark and held the fact of the kiss and the fact of the mission and the fact of the narrowing gap between them and thought: <em>something has to change. I don't know what yet. But something has to change.</em></p>
+<p>She fell asleep without deciding what.</p>`
+  },
+  {
+    num:10, title:'What she found herself wanting', act:'Act I',
+    content:`<p>February arrived and she stayed the next Thursday, and the Thursday after, and the gap she had needed had not solved the problem but had given her a clearer view of it.</p>
+<p>The problem was this: she wanted him. Not as a mark, not as an objective, not as the access point to a name she had been sent to obtain. She wanted him the way a person wants another person — specifically, stubbornly, in a way that did not diminish with proximity but increased with it, which was the opposite of what should happen with a target and the absolute definition of what happened with someone you were falling for.</p>
+<p>She had not fallen for anyone in the seven years she had been doing this work. She had been careful. She had maintained the internal distance. She had, she understood now, been relatively lucky — the previous marks had not been people she could have fallen for, had not been people of sufficient — she reached for the word — <em>depth</em> to make the fall possible. Dante Ricci was a different problem.</p>
+<p>He was, in addition to being everything the briefing had said — powerful, ruthless, untouchable — a person of genuine depth. He was funny, quietly, in a way that required you to be paying attention. He was consistent in the way of people with real principles rather than performed ones — the things he cared about were the same in private as in his professional demeanour. He was — and this was the part she found most dangerous — tender. In specific, limited, deliberately chosen moments, with deliberately chosen people, he was tender in a way that unmade the armour she had been wearing since Naples.</p>
+<p>She thought about this on the morning after the first Thursday she stayed, lying in his bed in the grey February light, his arm around her and his breathing slow and even beside her. She thought: <em>the mission requires this access. I should be thinking about the mission.</em></p>
+<p>She thought about him instead. About the specific weight of his arm. About the thing he had said the previous night — <em>you are the most interesting woman I have ever met</em> — said quietly, into her hair, not as a compliment designed to produce something but simply as a true statement he had decided to make.</p>
+<p>She thought about Conti's last message: <em>progress on primary objective?</em> Three words. The primary objective was Ferrante. She was close — she had been in the house enough to have noticed certain things, heard certain names, built toward the answer. She was close and she had stopped going toward it.</p>
+<p>She had stopped going toward it because going toward it now felt like using something that had become — she did not have the right word. Sacred was too large. <em>Real</em> was the word. It had become real and using real things for strategic purposes required a version of herself she was finding it increasingly hard to locate.</p>
+<p>He stirred beside her. He turned and found her awake and looked at her with the morning expression — more open than the daytime, less managed, the face beneath the face — and said, simply: "Good morning."</p>
+<p>"Good morning," she said.</p>
+<p>He kissed her temple. Got up to make coffee. She lay in the bed and looked at the ceiling and thought about what she was going to do, and found that she did not yet know, and found that the not-knowing was the first honest thing about her situation in months.</p>`
+  },
+  {
+    num:11, title:'<em>Piccola</em>', act:'Act II',
+    content:`<p>He called her <em>piccola</em> for the first time on a Sunday in March.</p>
+<p>She had said something that had made him laugh — genuinely laugh, the rare version, the one that broke briefly through the composure — and when he had recovered he had looked at her with the warm expression and said it: <em>piccola.</em> Little one. Not diminutive in the sense of small — she was not small, she was fierce and sharp and he knew this better than almost anyone — but diminutive in the sense of cherished, the Italian habit of making things small to make them close.</p>
+<p>She had felt it in her chest in a way she had no name for.</p>
+<p>He used it selectively after that. Not constantly — it was not a habit, it was a choice, and he made it in specific moments, the moments when she had said something he found delightful or when she had done something that revealed the unguarded version of herself, the one that appeared when she forgot to maintain the distance she still, even now, tried to maintain between herself and — everything.</p>
+<p>March was the month she understood she had lost the particular battle she had been fighting since January. Not lost the war — the war was ongoing, the mission was still technically operative, Conti was still sending messages she was answering with decreasing frequency and increasing vagueness. But the specific internal battle, the one where she had been trying to keep a wall between Valentina-the-operative and Valentina-the-woman — that battle was over, and the woman had won, and the operative was going to have to find a different way to live in the same body.</p>
+<p>What she had not decided yet was what to do about this. The options as she understood them: extract, which meant leave, which was — she sat with this and found she could not complete the sentence. Or: continue, which meant stay and lie, which had been the plan all along and which now felt like — she could not complete this sentence either. Or: something else. A third option she could not yet see clearly but whose existence she was beginning to feel, the way you feel a room beyond a closed door — the sense of space on the other side, the sense that the door was there to be opened.</p>
+<p>"You're quiet today," he said. They were in the garden — her favourite place in the house, the place she had claimed without claiming it. March had brought the first suggestion of warmth and the ivy was beginning to move.</p>
+<p>"Thinking," she said.</p>
+<p>"About?"</p>
+<p>She looked at him. He was watching her with the full quality of his attention, and she thought: <em>he sees more than I think he sees. He has always seen more than I think he sees. This has always been true and I have been lucky that what he sees has not yet been enough.</em></p>
+<p>"About what I want," she said, which was true in multiple registers simultaneously.</p>
+<p>"And?" he said.</p>
+<p>She looked at the ivy. She looked at the roses, winter-bare still, the canes waiting. She looked at a man who had called her <em>piccola</em> with the specific quality of someone who meant it.</p>
+<p>"I'm still working it out," she said.</p>
+<p>He nodded. He accepted this, as he accepted most things — without pressure, without demanding the answer before she had it. Which was, she thought, the most specific and effective thing he could possibly have done, whether or not he knew it.</p>
+<p>She thought he knew it.</p>`
+  },
+  {
+    num:12, title:'What he gives her', act:'Act II',
+    content:`<p>The nights by March had become something she thought about during the days, which was new. She had not previously been a person who thought about nights during days. She had been a person who compartmentalised, who moved cleanly between the different territories of her life, who did not carry one thing into another.</p>
+<p>She carried him everywhere now. This was simply true.</p>
+<p>What he gave her in the nights was not only the obvious thing — though the obvious thing was extraordinary, she had no other word for it, and she had stopped trying to categorise it as anything other than what it was. What he gave her was attention. Total, specific, unhurried attention, the kind that made the recipient feel that they were, in this moment, the only thing in the world worth attending to.</p>
+<p>She had been attended to before. Men had paid attention to her, in the work and outside of it. What was different about his attention was that it was not — it was not about effect. He was not attending to her in order to produce something. He attended to her because she was there and because she interested him and because, she had come to understand, he was fundamentally a person who when he chose to be present was completely present, and he had chosen to be present with her.</p>
+<p>He was patient in ways she had not known to expect. He learned her — the specific geography of what she responded to and what she needed, built this knowledge slowly and applied it with the precision of a man who was genuinely interested in the outcome rather than just the act. He watched her face. Not monitoring — receiving. As if her expression were information he valued and did not want to miss.</p>
+<p>And the words. <em>Brava ragazza.</em> Good girl. Said quietly, with warmth, not condescendingly but recognisingly — the way you say to someone who has trusted you with something: <em>yes. This. Exactly this.</em></p>
+<p>She had spent her whole life being told she was good at things. She had never been told she was good simply for being herself, for wanting what she wanted, for asking for it. The distinction, she found, was vast.</p>
+<p>One night in March she said, "I didn't expect you."</p>
+<p>"What did you expect?" he asked. They were in the dark, his arm around her, the familiar weight and warmth of him.</p>
+<p>"I expected —" She stopped. The mission was a thing she carried now like a stone she had forgotten the original purpose of. "I expected you to be less."</p>
+<p>"Less what?"</p>
+<p>"Less —" She found she didn't have the word. "Less real," she said, which was not quite right but was the closest she had. "I thought you would be —" She stopped again. She was approaching something she was not ready to say. "I had a picture of you. Before I met you. A version assembled from — information. And the picture was wrong. Not factually. Just — it missed most of what you are."</p>
+<p>He was quiet for a moment. "Where did the picture come from?"</p>
+<p>She felt the question land with its full weight. <em>This is the edge. This is the place where the mission and the truth are standing on the same ground and you cannot stand on both.</em></p>
+<p>"Everyone has a reputation," she said carefully. "In Rome. Especially —" She paused. "Especially certain kinds of people."</p>
+<p>"Certain kinds," he said, with a quality that told her he had heard more in those words than she had intended to give.</p>
+<p>"I mean powerful people," she said. "People the city talks about."</p>
+<p>A silence. Then: "All right," he said. Just that. He did not pursue it. He pulled her closer and said, into her hair: <em>"Dormi, piccola."</em> Sleep, little one. And she did sleep, eventually, with the stone of the mission still there and the warmth of him also there and the two things unable to coexist much longer, she knew, pressing against each other in the dark.</p>`
+  },
+  {
+    num:13, title:'What Marco suspects', act:'Act II',
+    content:`<p>Marco came to find her alone in April when Dante was in Milan.</p>
+<p>She had been expecting something like this. Marco had been watching her since November with the flat professional attention of a man whose job was to assess threats and who had not yet made up his mind about this particular one. She had been careful — had never done anything in the house that would give him material, had maintained the cover with the consistency of long practice, had given Marco nothing to point to except instinct.</p>
+<p>Instinct, with men like Marco, was often enough.</p>
+<p>"He trusts you," Marco said. They were in the garden. He had chosen the garden deliberately, she suspected — open space, no walls, the conversation clearly audible to no one. "I want to know if you deserve it."</p>
+<p>"That's his decision," she said.</p>
+<p>"It's my job to protect him when his decisions are —" Marco paused. "When they are made from a position other than his usual position."</p>
+<p>"His usual position," she repeated.</p>
+<p>"He is not usually — " Marco chose words with visible difficulty. "He is not usually vulnerable to people."</p>
+<p>She held Marco's gaze and said nothing, which was the correct response, and felt the word <em>vulnerable</em> settle into her with a weight she had not expected.</p>
+<p>"I'm not going to hurt him," she said.</p>
+<p>"That's what people say," Marco said.</p>
+<p>"I know." She looked at the garden. At the roses she had watched him tend on a Saturday, his hands in the soil, the same hands that held her at night with the same deliberate care. "I know that's what people say."</p>
+<p>"Then give me something better than words," Marco said.</p>
+<p>She thought about what she could give him. The true answer was that the only thing better than words was time and behaviour, and Marco was going to have to wait for both. But there was something else — something she had been carrying since February, the decision she had not yet fully articulated even to herself.</p>
+<p>"I am trying to work something out," she said. "Something about myself. About what I want and what — what I'm willing to let go of to have it." She looked at Marco directly. "While I work it out, he is safe from me. After I work it out — " She paused. "After I work it out, I think he will still be safe. But differently."</p>
+<p>Marco studied her for a long time. "You're not what you appear," he said.</p>
+<p>She held his gaze and said nothing, which was the truest answer available.</p>
+<p>"Neither is he," Marco said at last, which she understood as the closest he would come to a welcome, and left her in the garden with the ivy and the roses and the stone of the mission and the warmth that had grown up around it like something planted and not planned for, growing anyway.</p>`
+  },
+  {
+    num:14, title:'The last night before everything', act:'Act II',
+    content:`<p>The night before April fifteenth — which she would later think of as the last night of the before — they stayed up very late in the sitting room, not talking about anything important and talking about everything important simultaneously, the way it happens when two people have reached the level of ease where significance can move through ordinary conversation without announcement.</p>
+<p>He played the piano at some point. She sat in the doorway and listened and did not tell him she was there. He played something she didn't recognise — not a piece, exactly, more like a conversation the piano was having with itself, following one thought and then another, unhurried, entirely private.</p>
+<p>She loved him.</p>
+<p>She understood this clearly and simply, sitting in the doorway at midnight in April, listening to a man play piano to no one. She loved him with the specific devastating clarity of a person who has arrived at a truth they cannot un-arrive at — not the falling kind of love, not the sudden kind, but the kind that accumulates like geological layers until one day the ground is made of it and has been for some time and you simply notice.</p>
+<p>She loved him and she had come to Rome to destroy him and both of these things were simultaneously true and tomorrow she was going to have to do something about both.</p>
+<p>He stopped playing. He turned and found her in the doorway and looked at her with the expression she had come to think of as exclusively hers — the unguarded one, the one below all the management and the stillness.</p>
+<p>"How long have you been there?" he said.</p>
+<p>"A while," she said.</p>
+<p>"Why didn't you say something?"</p>
+<p>"Because you were playing for yourself," she said. "And I didn't want to take that from you."</p>
+<p>He looked at her for a long moment. Then: "Come here."</p>
+<p>She went. She always went now — the going had become as natural as breathing. He pulled her onto the piano bench beside him and his arm went around her and she put her head on his shoulder and he played something soft and slow with his free hand.</p>
+<p>"<em>Baby girl,</em>" he said quietly. "Something's wrong."</p>
+<p>"Nothing's wrong," she said, which was a lie, and he knew it was a lie, and she knew he knew, and neither of them made anything of it, because there are things people carry to the edge of saying and need one more night to get there.</p>
+<p>"All right," he said, and played on, and she sat with his arm around her and the music and the lamplight and the specific precariousness of a person who has arrived at the last moment before the truth and is spending it here, in this, which is the thing she is most afraid of losing.</p>
+<p>She memorised it. She memorised all of it. She memorised it the way you memorise a place you love and are about to leave — not knowing if you will come back, keeping the details against the possibility that you won't.</p>`
+  },
+  {
+    num:15, title:'What she really came for', act:'Act II',
+    content:`<p>She told him in the morning.</p>
+<p>Not planned. Or — planned in the way that the most necessary things are planned, not in advance but in the moment before they happen, when you understand that the thing must be said and that this is the moment and that waiting will not make it easier or kinder or less true.</p>
+<p>He was making coffee. She came downstairs and stood in the kitchen doorway and looked at him — his back to her, the morning light, the particular way he stood when he was doing something with his hands and his mind was elsewhere — and she said his name.</p>
+<p>He turned. He read something in her face immediately, the way he always did.</p>
+<p>"Sit down," she said.</p>
+<p>He sat. She sat across from him and she told him.</p>
+<p>Not everything — not all at once. But the essential architecture of it. That she had not stepped into the road by accident. That the coffee bar on Tuesday mornings was not coincidence. That every apparently chance encounter from November to January had been engineered down to the last detail — the timing, the locations, the things she had said, the impression she had been building. That she had been sent to Rome by her family with a mission: get close to Dante Ricci, earn his trust, find the name of his Justice Ministry contact, and report back. That she had been, at the beginning, an operative doing a job.</p>
+<p>She told him this and watched his face.</p>
+<p>He went very still. The coffee between them steamed. Outside, Rome was going about its morning with complete indifference to what was happening in this kitchen.</p>
+<p>She told him the second part. That somewhere around December — she was not sure of the precise moment, which was itself significant, because she had always known the precise moment of everything — it had stopped being a job. That she had stopped reporting with accuracy. That she had begun omitting things — not tactically, not to protect the mission, but because the things she was not reporting were things that had become too real to use. That she had never given them what they needed. That she had never given them him.</p>
+<p>"The name," he said. His voice was very even. "Ferrante."</p>
+<p>She looked at him. "I know who Ferrante is," she said. "I've known since February."</p>
+<p>The kitchen was very quiet.</p>
+<p>"February," he said.</p>
+<p>"Yes."</p>
+<p>"And you said nothing."</p>
+<p>"And I said nothing." She held his gaze. "Because I had — I had already —" She stopped. The words for this were not strategic words, were not cover words. They were just hers. "Because it had already become something I wasn't willing to destroy. Because <em>you</em> had become something I wasn't willing to destroy. Because what I came here to do and what I found here had become incompatible and the mission lost."</p>
+<div class="reveal">She had come to Rome to break him open and use what was inside. She had not accounted for the possibility that what was inside would be the kind of thing you did not use. The kind of thing you kept.</div>
+<p>He stood. He walked to the window. She let him — she gave him the same space she had learned he needed, the room to process, to feel the thing in private before he turned it into words or action.</p>
+<p>She sat at the kitchen table and felt the specific weight of a person who has set down something they have been carrying for months and does not yet know if the floor will hold without it.</p>
+<p>He was at the window for a long time. The coffee went cold.</p>
+<p>Then he turned.</p>
+<p>"You protected Ferrante," he said.</p>
+<p>"Yes."</p>
+<p>"You protected —" He stopped. "You protected me."</p>
+<p>"Yes." She met his eyes. "I know what you are. I know what your world is. I am not —" She paused. "I am not naïve about what I was being asked to do or what it would have meant. I know who gets hurt when a family like mine obtains leverage over a family like yours." She held his gaze. "I chose not to do it. Not for the mission. For you. Because you —" She stopped. Because the next sentence was the largest one and she had not known, until this morning, if she was brave enough for it.</p>
+<p>She was brave enough.</p>
+<p>"Because I love you," she said. "And I know that may mean nothing to you now. I know you have every reason to —" She stopped. "I know this is not a simple thing to hear from someone who has lied to you for months. I'm not asking you to receive it easily. I'm just — I'm not willing to leave without it being true between us."</p>
+<p>Dante Ricci stood at his kitchen window in the April morning and looked at her with an expression she had not seen before and could not entirely read.</p>
+<p>He said nothing for a very long time.</p>
+<p>Then: "How did you fall?" he asked.</p>
+<p>"I'm sorry?"</p>
+<p>"The night we met. The car." His voice was very controlled. "You fell deliberately."</p>
+<p>"Yes," she said.</p>
+<p>"Show me," he said. "Show me how."</p>
+<p>It was not the response she had expected. She looked at him. He was waiting — with the patience, with the full attention, but underneath them something that was doing something she could not name.</p>
+<p>She stood. She demonstrated — the controlled fall, the way the weight goes to the hip rather than the hands, the technique for landing without injury. She showed him the specific mechanics of the thing she had done on that November evening with his car.</p>
+<p>When she finished he was looking at her with the expression finally resolved into something she could read. It was not what she had feared. It was not cold. It was not closed.</p>
+<p>It was — complicated. It was a man receiving something enormous and holding it very carefully.</p>
+<p>"You could have been hurt," he said.</p>
+<p>"I know what I'm doing," she said.</p>
+<p>"You could have been hurt," he said again, with a quality that was not about the fall at all, that was about something considerably larger — the entire five months, the risk she had been running, the exposure she had chosen.</p>
+<p>"Dante," she said.</p>
+<p>"Don't," he said. He crossed the room. He stood before her. He looked at her with the full quality of his attention, unguarded, the face beneath the face. "Don't say anything else yet."</p>
+<p>He took her face in both hands. He looked at her for a long moment — looking for something, finding it. And then he kissed her, and the kiss was different from all the previous ones — not tender, not restrained, not the patient version. This was something else. Something that said: <em>I have understood everything you just told me. I am still here. I am choosing, with full information, to still be here.</em></p>
+<p>When he pulled back, his forehead against hers, his hands still framing her face:</p>
+<p>"I knew," he said quietly. "Not everything. Not the specifics. But I knew you were not entirely what you said." He looked at her eyes. "I kept you close anyway."</p>
+<p>"Why?" she whispered.</p>
+<p>"Because whatever you were hiding," he said, "what I could see was real. And the real part —" He paused. "The real part was worth the risk."</p>
+<p>She looked at him. She felt the full weight of five months — the engineering and the falling and the coffee bars and the rooftop and the piano at midnight and the specific gravity of loving someone who turned out to be exactly what you found — pressing down on the present moment, all of it converging here.</p>
+<p>"I'm sorry," she said. "For the beginning."</p>
+<p>"The beginning brought you here," he said. "I find I cannot entirely regret it." His thumb moved against her cheek. "<em>Baby girl.</em> What are you going to do now?"</p>
+<p>"That depends," she said, "on what you want me to do."</p>
+<p>"Stay," he said. Not a question. The word that was his version of everything.</p>
+<p>"Then I'll stay," she said.</p>
+<p>And the kitchen held them in the April morning light, and the coffee was cold, and outside Rome continued in its magnificent indifference, and neither of them moved for a very long time.</p>`
+  },
+  {
+    num:16, title:'The day after', act:'Act II',
+    content:`<p>The day after was quiet in the specific way that days after enormous things are quiet — not empty, but stripped of everything that isn't essential, all the noise cleared away by the size of what had happened.</p>
+<p>She woke in his bed. He was already awake, lying on his side, watching her in the way he sometimes did — not invasively, just present, attending. She had found early on that being watched by him like this was not uncomfortable. It had become, over months, something she moved toward rather than away from.</p>
+<p>"You didn't leave," she said.</p>
+<p>"Why would I leave?" he said. "This is my house."</p>
+<p>She laughed. Genuinely, the full version — and he watched it happen with the expression she had come to think of as exclusively hers, the one she had been cataloguing all winter without knowing what to do with it.</p>
+<p>"You know what I meant," she said.</p>
+<p>"Yes." He reached out and tucked a strand of hair behind her ear with the easy familiarity of someone who has decided this is a thing they do. "I stayed because I had already decided. Before yesterday. The yesterday just gave me the full picture."</p>
+<p>"And the full picture —"</p>
+<p>"The full picture is a woman who was sent here as a weapon and chose not to be one," he said simply. "The full picture is someone who protected me when she had no reason to and every reason not to. The full picture is —" He paused, and she watched him look for words, which he did not always have to do. "The full picture is the person I have been sitting across from in that kitchen for five months. And she is the same person. The mission doesn't change her."</p>
+<p>She looked at him for a long moment. "You should be angrier."</p>
+<p>"Perhaps," he said. "I have been thinking about that."</p>
+<p>"And?"</p>
+<p>"I think I am angry at the situation rather than at you," he said. "I am angry that people sent you here to be used. I am angry that the only way you could get close to me was through deception, because I am — I understand that I am not easily approachable through direct means." He held her gaze. "I am angry that you carried it alone for months. I am not angry at you for carrying it."</p>
+<p>She absorbed this. Breathed it in. "I don't know what to do with someone who responds to this reasonably," she said.</p>
+<p>"You'll learn," he said, with the warmth that was almost a smile.</p>
+<p>"The Grecos," she said. "My family. They'll come."</p>
+<p>"I know." He said it without concern, which was not dismissiveness but confidence — the specific confidence of a man who has already thought through a problem and has a position on it. "I have been thinking about that since December."</p>
+<p>"Since December?"</p>
+<p>"I suspected something was not simple about you from the beginning," he said. "I began preparing for the possibility of complications in December. When I understood that what was between us was not something I intended to let go of easily." He looked at her steadily. "The Grecos are a problem I can manage. The question I have been unable to manage is whether you would stay."</p>
+<p>She looked at him. At the man who had been quietly preparing for the aftermath of her for months, who had been three steps ahead as usual, who had managed everything except the one variable he couldn't control, which was her.</p>
+<p>"I'm staying," she said.</p>
+<p>"<em>Brava ragazza,</em>" he said softly. And pulled her close.</p>`
+  },
+  {
+    num:17, title:'Her family moves', act:'Act II',
+    content:`<p>Conti called that same week. She answered, for the first time in three weeks, and his voice had the specific quality she recognised as controlled rage — not because he was a violent man, but because she had cost him something significant and he was a man who kept accounts.</p>
+<p>"You've gone dark," he said.</p>
+<p>"Yes."</p>
+<p>"Your father wants to speak with you."</p>
+<p>"I know." She was in the garden, sitting in the April sun, which was finally real now, actually warm rather than performing warmth. "Tell him I'll call him tonight."</p>
+<p>"Valentina." A pause. "What has happened?"</p>
+<p>"I'll explain when I speak to my father," she said, and ended the call.</p>
+<p>She called her father that evening from Dante's sitting room, with Dante present at his own request — not hovering, not intervening, simply present, in the chair by the window with a book he was not reading. She had understood why he wanted to be there: not to manage the call, but so that she was not alone for it. The distinction mattered.</p>
+<p>Her father's voice when he answered was careful in the specific way of Enzo Greco when he was waiting to understand a situation before he responded to it. He had always been like this. It was, she understood now, a thing she had inherited.</p>
+<p>"You have not reported in four weeks," he said.</p>
+<p>"No," she said. "I know."</p>
+<p>"The mission —"</p>
+<p>"The mission is over," she said. "I'm calling it. I'm not going to complete it."</p>
+<p>Silence on the line. Long enough that she could hear the specific silence of a man absorbing something he had not expected.</p>
+<p>"Valentina," he said. Her name in his mouth — not angry, not cold. Something more complicated. The name of a daughter being spoken by a father who is only just understanding something. "What has happened?"</p>
+<p>"I fell in love," she said. The plainest version of the truth. "And I chose it over the mission. And I am not going to apologise for that, but I am telling you directly, and I wanted to tell you myself before you heard it from Conti."</p>
+<p>Another silence.</p>
+<p>"He is the target," her father said.</p>
+<p>"He was the target," she said. "He is not anymore."</p>
+<p>"You understand what you're asking of the family. The investment in the operation. The —"</p>
+<p>"Yes," she said. "I understand." She paused. "I'm asking you to let it go. I'm asking the family to take the loss and move on. I'm asking —" She stopped. The next part was harder. "I'm asking you to let me go. To release the obligation." She looked at Dante across the room — he was looking at her with the full quiet attention. "I want to stay here. This is where I want to be."</p>
+<p>Her father was quiet for a long time. When he spoke again his voice was different — still controlled, but something beneath the control had shifted.</p>
+<p>"Is he good to you?" he asked.</p>
+<p>The question was so simple and so large simultaneously. She looked at Dante Ricci sitting in his chair with her life occurring on the phone in front of him and his presence steady and unhurried, and she thought about all the ways the answer was yes.</p>
+<p>"Yes," she said. "He is very good to me."</p>
+<p>Her father said, "I will need to speak with him."</p>
+<p>"I know," she said. "He knows."</p>
+<p>"Send me a time."</p>
+<p>"I will." She paused. "Thank you, Papa."</p>
+<p>He made a sound that was not quite a word and ended the call. She sat with the phone in her hand and felt the specific vertigo of a person who has cut a very old rope.</p>
+<p>Dante came to her. He sat beside her and took the phone from her hands and took her hands instead and held them and said nothing, which was the correct thing, which was always the correct thing with him, somehow.</p>
+<p>"He'll come," she said.</p>
+<p>"I know," he said. "Let him come."</p>`
+  },
+  {
+    num:18, title:'Dante and Enzo', act:'Act II',
+    content:`<p>Her father came to Rome with two men and the controlled expression she had grown up reading as his negotiating face — the face that gave nothing away because giving things away in a room with another powerful man was not how you survived being a powerful man.</p>
+<p>The meeting was at Dante's foundation office. Valentina was present at Dante's request and her father's acceptance of this told her that her father had already, at some level, understood how the meeting would end.</p>
+<p>She sat beside Dante. Not behind him, not to the side — beside him, which was the position Dante had asked her to take, because this was not a meeting about her at which she was an observer. It was a meeting about her future in which she was a party.</p>
+<p>She had not, before this moment, understood how much she had needed someone to insist on that.</p>
+<p>The meeting lasted two hours. It was conducted in the precise and formal language of families whose relationships were built on obligations and debts and carefully maintained power — language she had grown up hearing, language that was in some ways her first language, the language of the world she had been made to serve.</p>
+<p>Dante was extraordinary in the meeting. She had known he was good at this — the files had been clear on his capabilities — but knowing and witnessing were different. He was courteous without softness. He was precise without coldness. He made clear, without ever making it a threat, that the resources available to the Ricci family made direct confrontation with the Grecos an inadvisable direction for anyone at this table. He made equally clear that the outcome he wanted was not dominance but resolution — a release of Valentina's obligation in exchange for specific considerations that her father found, after calculation, acceptable.</p>
+<p>When the agreement was reached her father signed it without looking at her.</p>
+<p>At the door he stopped. He turned. He looked at her across the room with the expression she had last seen at her mother's funeral — the private one, the face beneath the face.</p>
+<p>"Be careful," he said. Not a threat. The plea of a father who loves a daughter and knows he has shaped her for a purpose she has chosen to refuse, and finds himself, against expectation, unable to entirely regret it.</p>
+<p>"I will," she said.</p>
+<p>He left. Dante came to stand beside her in the emptying room and said nothing, which was the correct thing, and then said: "Lunch."</p>
+<p>"That's your response to a two-hour family negotiation?" she said.</p>
+<p>"I negotiated on an empty stomach," he said. "It was unpleasant. Lunch."</p>
+<p>She laughed — fully, the real version — and he watched it with the expression and she thought that she would never stop being moved by the fact that he watched her laugh like that, like it was something worth paying attention to, like it was one of the things he had decided to keep.</p>
+<p>"Lunch," she agreed.</p>`
+  },
+  {
+    num:19, title:'Spring properly', act:'Act II',
+    content:`<p>April gave way to May and the city came properly alive in the way Rome comes alive in spring — not tentatively, not gradually, but all at once, as if it had been waiting and had decided the waiting was over.</p>
+<p>She was learning to live without the mission. This was stranger than she had expected — not because she missed the mission, but because the mission had been such a comprehensive organiser of her attention that its absence left a spaciousness she had not known how to inhabit. Every morning she woke without a set of objectives. Every conversation she had without sub-objectives nested inside it. It was, she found, initially disorienting and increasingly the best thing she had ever experienced.</p>
+<p>She began to do the work she actually wanted to do. She had genuine expertise in art — this had always been true, the cover had been built on the foundation of real knowledge. She called a gallery she knew in the city and proposed a project and the project was accepted and she began to work at it with the full attention she had previously reserved for missions, and found that work done for its own sake had a quality that work done in service of something else could not replicate.</p>
+<p>She told Dante this on a Sunday morning over coffee in the garden, the May sun on the ivy, the roses in bloom now, the two of them in the specific domestic ease that had built itself between them without announcement.</p>
+<p>"I understand that," he said. "I have done very little in my life purely for its own sake. Most of it has been in service of the family." He looked at the roses. "The kitchen. The garden. These are the things I do because I want to, not because they serve a purpose."</p>
+<p>"And me?" she said. Not provocatively — genuinely.</p>
+<p>He looked at her with the dark eyes and the expression. "You," he said, "are the first person I have chosen purely for my own reasons in a very long time." A pause. "Perhaps ever."</p>
+<p>She held this. Turned it over. Felt the weight of it, which was considerable.</p>
+<p>"Dante," she said.</p>
+<p>"Mm."</p>
+<p>"I want to tell you something."</p>
+<p>"Tell me."</p>
+<p>"I have spent the past seven years being useful," she said. "Being the thing the family needed me to be. I was good at it — I am good at it, it is not a skill that disappears. But I did not —" She looked at the garden. "I did not know, until I stopped, how much of myself I had given to it. How little I had kept." She looked at him. "Being here — being with you — is the first time I have felt like what I keep is as important as what I give."</p>
+<p>He was very still.</p>
+<p>"You are important," he said. "Exactly as you are. Not as a function. Not as a use. You." He said it with the simplicity that was his form of the most serious things. "I need you to know that. Not because I am telling you — because I mean it."</p>
+<p>"I know you mean it," she said. "That's what makes it —" She stopped. "That's what makes it the most significant thing anyone has ever said to me."</p>
+<p>He reached across the table and took her hand and held it in the May sun and they sat in the garden and it was enough, entirely enough, and the city moved beyond the walls and the roses bloomed and she thought: <em>this is what I was moving toward. All of it — the mission, the engineering, the falling deliberately into the path of a car on a wet November street. I was moving toward this. And the extraordinary thing is that the universe let me arrive.</em></p>`
+  },
+  {
+    num:20, title:'The weight of his tenderness', act:'Act II',
+    content:`<p>She understood in May what the tenderness cost him.</p>
+<p>She had known it was there — had seen it from early on, in small deliberate moments, carefully given. She had known it was not the default, not the surface. What she came to understand in May, watching him over weeks and weeks, was that the tenderness was not a reprieve from who he was. It was the deepest version of who he was, the version he had protected most carefully, given to fewest people, almost lost in the years of carrying the empire alone.</p>
+<p>He was not easy. She did not want easy. He was demanding in the ways that people with high standards are demanding — he expected honesty, expected presence, expected her to bring the full version of herself rather than the edited one. He noticed when she was retreating into management and called her back from it, not unkindly, just directly. "You're doing the thing," he would say, and she knew what he meant and she would stop doing the thing and sometimes this was difficult and he waited through the difficulty with the patience that was one of his fundamental qualities.</p>
+<p>He was also — in the nights, in the mornings, in the moments between the business and the management — more than she had words for. He held her with the completeness of a man who had decided she was worth holding. He spoke to her in the specific private vocabulary they had built — <em>piccola, baby girl, brava ragazza</em> — and each word was a room she had not previously been in, a room she did not want to leave.</p>
+<p>One evening she said, "Were you always like this?"</p>
+<p>"Like what?" he said.</p>
+<p>"Like —" She reached for it. "Like someone who pays this quality of attention."</p>
+<p>"I don't know," he said. "I think I paid this quality of attention to the wrong things for a long time. Things that required it less." He looked at her. "You are the first person in some years who has required it entirely and been worth giving it to entirely. I'm not certain that's me being like something. I think it's you making it possible."</p>
+<p>She looked at him in the lamplight of the sitting room and felt the specific overwhelm of being loved by someone who is honest about how they love you — not performed, not managed, just true, just said, just given.</p>
+<p>"Come here," she said, which was her version of his command, and he came, and she held his face in her hands and looked at him and memorised him and then kissed him, and the rest of the evening was theirs and no one else's and required no further narration except to say that she understood, by the end of it, the difference between being wanted and being cherished, and that the difference was everything.</p>`
+  },
+  {
+    num:21, title:'What Leonardo said', act:'Act II',
+    content:`<p>Leonardo arrived in June unannounced and found her in the library and said, with the cheerful directness of a younger brother who has decided he has nothing to lose: "You broke him open."</p>
+<p>"Hello," she said.</p>
+<p>"He calls me more," Leo said, dropping into the armchair with the ease of someone reclaiming his family home. "He laughs more. He is —" Leo looked at the ceiling. "He is a different version of himself. Still him, but — lighter. As if he has set something down."</p>
+<p>"He's set a lot of things down," she said.</p>
+<p>"Including the habit of carrying everything alone," Leo said, looking at her directly. "Which he has had for six years and which I have been trying to address for six years and which you apparently resolved in five months. I want to know your method."</p>
+<p>"I didn't have a method," she said. Which was the truest answer available, given that the method she had arrived with had not survived contact with the reality.</p>
+<p>"Nevertheless," Leo said, "it worked. So." He crossed his arms. "I like you. I want to be clear about that. I liked you before I met you, based on evidence alone." He paused. "He told me everything, you know. The full story. The mission, the engineering, all of it."</p>
+<p>She held his gaze. "And?"</p>
+<p>"And I think you are a person of significant complexity who made a difficult choice," Leo said. "And I think my brother is a person who was so overdue for something real that when it arrived in the specific form of a woman who had stepped deliberately into his car on a wet night, he recognised it anyway." He looked at her with Dante's eyes in a younger, more mobile face. "I'm telling you this because I think you might need to hear it. That even the engineering — even the beginning — was real in some sense. Because you couldn't have known who he was from the files. You couldn't have known he was worth choosing until you saw him."</p>
+<p>She was quiet for a moment. "You are unexpectedly perceptive," she said.</p>
+<p>"I get it from him," Leo said. "Runs in the family." He stood. "Don't hurt him. Not because I'll do anything about it. Just —" He shrugged, and in the shrug she saw the younger brother, the one who had watched his older brother carry too much for too long. "He has given you a lot. More than he usually gives anyone. Just — know that."</p>
+<p>"I know that," she said.</p>
+<p>"Good," said Leo, and went to find the kitchen, because apparently finding food in his brother's house was an inalienable right.</p>
+<p>She sat in the library for a while after. She thought about what Leo had said — that even the beginning was real, that she couldn't have chosen Dante from the files, that the choosing had happened in the seeing. And she thought this was true. She had stepped into his car as a calculated move and had chosen to stay as something else entirely. The line between the two moments was not the falseness on one side and the truth on the other. It was simpler: the before and the after. Before she knew him. After.</p>`
+  },
+  {
+    num:22, title:'Midsummer', act:'Act II',
+    content:`<p>Rome in July was a city that asked whether you were serious about it. The heat was not polite — it arrived and stayed, pressing down on the stone streets and the piazzas and the gardens with the insistence of a place that had been hot for three thousand years and saw no reason to moderate on your account.</p>
+<p>She was serious about it. She had always been serious about Rome, even before she came here for reasons that were not serious at all, and now she was building a life in it and the city was becoming hers in the way cities become yours — through the body, through the habits, through knowing which side of the street was shaded at which hour.</p>
+<p>She worked at the gallery project through the summer. She worked with the specific focus of someone who has been redirected from a false purpose to a real one and is discovering what real purpose feels like in the body. It felt like sufficiency. It felt like she was doing exactly what she was built to do with her actual intelligence rather than as a container for someone else's agenda.</p>
+<p>She and Dante had settled into the shape of two people sharing a life — not the romantic version of this, or not only the romantic version, but the actual version: negotiations about whose evening was worse, the particular irritation of the other person's habits (he left cabinet doors open; she read at the table during breakfast, which required the table to be covered in materials), the ongoing project of learning each other's language at the level of daily life rather than the heightened level of early love.</p>
+<p>She loved this version. She had not known to expect to love this version. She had imagined that the aftermath of the revelation and the negotiation and the family meeting would be — settled, resolved, the passionate part giving way to something more measured. She had not imagined that the settled version would be its own form of richness, that ordinary mornings would be the thing she found herself looking forward to.</p>
+<p>"You're happy," he said one evening, looking at her with the expression.</p>
+<p>"Yes," she said, with the simplicity the observation deserved.</p>
+<p>"I'm glad." He said it without drama. He said it with the quality of a man who has wanted something and gotten it and is not going to perform gratitude because performing is not what he does, but who is — quietly, privately, entirely — glad. "It suits you."</p>
+<p>"What does?"</p>
+<p>"Not performing," he said. "Being. It suits you considerably better."</p>
+<p>She looked at him. "Was the performance obvious?"</p>
+<p>"Only when you forgot to keep it up," he said. "Which was from approximately week three." He picked up his wine. "You have very expressive eyes, Valentina. I suspect no one has ever told you this because they weren't paying attention."</p>
+<p>"You were paying attention," she said.</p>
+<p>"From the beginning," he said. "From the wet street." He looked at her with the warmth. "From the moment you chose not to get out of the way."</p>
+<p>She looked at him across the midsummer evening and thought about the girl on the wet street who had calculated everything and missed the most significant variable, which was that the target was a person and persons were not calculable and love was not calculable and the best things were not calculable, were in fact the things that arrived specifically when and where your calculations had not accounted for them.</p>
+<p>"I'm glad I didn't get out of the way," she said.</p>
+<p>"So am I," he said. "<em>Piccola.</em>"</p>`
+  },
+  {
+    num:23, title:'The truth about the fall', act:'Act III',
+    content:`<p>She told him, in August, what the fall had really required.</p>
+<p>Not the physical mechanics — she had shown him those in April. The other part. The preparation: six weeks of intelligence gathering before the insertion, the surveillance photographs, the mapped routes, the identified habits, the calculated windows. The specific amount of research that had gone into knowing which street he would be on, in which car, at which hour, on which night of the week.</p>
+<p>She told him this sitting in the garden in the August evening because she had decided that no more partial truths meant no more partial truths, and this had been a partial truth — she had told him it was planned but not the full extent of the planning, not the machinery behind the apparent simplicity.</p>
+<p>He listened. He was quiet when she finished.</p>
+<p>"Six weeks," he said.</p>
+<p>"Yes."</p>
+<p>"You had been watching me for six weeks before I ever saw you."</p>
+<p>"Yes."</p>
+<p>He looked at the garden for a moment. "What did you think?" he asked. "Of the six weeks. The photographs, the routes. What did you think of me, before you met me?"</p>
+<p>She considered. "I thought you were a type," she said honestly. "A category. Powerful man, controlled, dangerous, surrounded by people afraid of him. I thought the key to you would be in the gaps — what you did when no one was looking, the personal vulnerabilities." She paused. "I thought it would be straightforward. I had done it before."</p>
+<p>"And when you met me?" he said.</p>
+<p>"The first night — the bar, the brandy — I thought: this is harder than expected. He sees things I didn't account for." She looked at the roses. "By the third meeting I had stopped thinking about it as hard and started thinking about it as — interesting. Which was the first sign that something was wrong with the mission."</p>
+<p>"Wrong from the mission's perspective," he said.</p>
+<p>"Yes. Right from mine." She met his eyes. "I started wanting to know you rather than wanting to know about you. The distinction felt small and turned out to be everything."</p>
+<p>He was quiet for a moment. Then: "The photographs from the surveillance. Do you still have them?"</p>
+<p>"No. I destroyed them in January." She paused. "When I stopped reporting."</p>
+<p>"Why?"</p>
+<p>"Because they were taken for the mission. And I —" She looked at her hands. "I did not want to have things that were yours that you didn't know about. It felt like keeping something from you even after I had decided not to."</p>
+<p>He looked at her for a long time. "You destroyed evidence of your own operation," he said. "To honour a line you had drawn for yourself."</p>
+<p>"Yes."</p>
+<p>"In January. Three months before you told me anything."</p>
+<p>"Yes."</p>
+<p>He stood. He came to her chair and crouched before her, which was not a thing he usually did — he was not, physically, a person who made himself smaller — and he took her hands in both of his and looked at her at eye level.</p>
+<p>"You were protecting me before you admitted you loved me," he said.</p>
+<p>"Yes," she said.</p>
+<p>"That matters to me," he said. "I want you to know that it matters." He looked at her steadily. "Whatever the beginning was — and I am at peace with the beginning — January is when I understand you chose me. Before I gave you anything to choose me for. Before I knew there was a choice being made." He held her gaze. "That is the version of the story that I keep."</p>
+<p>She felt the full weight of this — the specific grace of a man who could have kept the worst version of the story and had decided instead to keep the truest one.</p>
+<p>"<em>Dante,</em>" she said.</p>
+<p>"<em>Sì, piccola,</em>" he said. Yes, little one.</p>
+<p>"Thank you," she said, for the whole of it — the January, the full picture, the version he kept.</p>
+<p>He stood and pulled her to her feet and held her in the August garden and the roses were everything they were supposed to be and the city was beyond the walls and she thought: <em>I stepped into his car to ruin him and I have instead been made, by him, into something better than I was. There is no adequate accounting for this. I will simply keep it, the way he keeps the January. The truest version of the story.</em></p>`
+  },
+  {
+    num:24, title:'What she is to him', act:'Act III',
+    content:`<p>She found the journal in September while looking for a book she had lent him and not gotten back.</p>
+<p>It was in the desk — she had not been looking in the desk, she had been looking on the shelves, but the book was nowhere on the shelves and she tried the desk on a hunch, and in the top right drawer, under a folder of contracts, there was a notebook she did not recognise.</p>
+<p>She should not have opened it. She knew this. She had a policy, now, about things in this house that were not hers — she left them. She was not the operative anymore; she was a person in a shared home, and people in shared homes did not go through each other's drawers.</p>
+<p>She opened it anyway. Because the handwriting on the spine was his and she was — she was simply human, and he was the person she loved, and she opened it.</p>
+<p>It was not a diary. It was what she thought of, reading it, as a log of things he found worth keeping — observations, fragments, the kind of private thoughts that a man with his level of control rarely said aloud and apparently wrote instead, to himself, in a small notebook no one was supposed to find.</p>
+<p>She found her name near the middle. An entry from January: <em>She sat at the coffee bar and turned a page without looking up when I walked in. I have met three hundred people this month. I remember only this.</em></p>
+<p>Another, from February: <em>She laughs infrequently. When she laughs I feel that I have earned something I did not know I was competing for.</em></p>
+<p>Another, from March: <em>She is keeping something. I have known this from the start. I have decided it does not change anything about what I have decided.</em></p>
+<p>The last entry was from April — the week of the morning in the kitchen, the week she had told him everything. One line: <em>She told me. She was afraid I would not want her. She was wrong.</em></p>
+<p>She closed the notebook. She sat with it in her lap for a long time, in the September afternoon, in the quiet of the house.</p>
+<p>He came home at six and found her in the study with the notebook on her knee and his expression did the thing it did — the swift reading of a situation — and he sat across from her without speaking.</p>
+<p>"I was looking for the Calvino," she said.</p>
+<p>"It's on the kitchen table," he said. "It's been there for two weeks."</p>
+<p>"I didn't look in the kitchen," she said.</p>
+<p>"No." He looked at the notebook. "You looked in the desk."</p>
+<p>"I'm sorry," she said.</p>
+<p>"Don't be." He said it simply. "If I had wanted it private I would have put it somewhere private." He looked at her steadily. "I may have wanted you to find it."</p>
+<p>She looked at him. "The entry from March," she said. "'I have decided it does not change anything about what I have decided.' What had you decided?"</p>
+<p>"That I was going to keep you," he said, with the same simplicity he brought to all the largest things. "Regardless of what you were keeping. Regardless of what the something turned out to be." He held her gaze. "I had decided by March. I had possibly decided by January, and March was when I admitted it to myself."</p>
+<p>She felt the full weight of this — of being someone a man had decided to keep before he knew the full truth of her, and who had kept the decision after.</p>
+<p>"You are absurd," she said, which was not what she meant, and he knew it was not what she meant, and the warmth in his face told her he received what she meant anyway.</p>
+<p>"<em>Sì,</em>" he agreed. "Probably." He stood and came to her and she stood and he held her face and looked at her with the full unguarded thing. "<em>Baby girl.</em> You have been mine since November. I have simply been waiting for you to finish working it out."</p>
+<p>"I've worked it out," she said.</p>
+<p>"Good," he said, and kissed her, and the September light was on the room and the notebook was on the chair and the Calvino was in the kitchen and everything was exactly where it was supposed to be.</p>`
+  },
+  {
+    num:25, title:'One year', act:'Act III',
+    content:`<p>November returned. The anniversary of the wet street arrived the way anniversaries arrive — not with drama but with the specific quality of a day that carries more than its date, that has been weighted by the accumulation of what happened and what followed.</p>
+<p>She was in the apartment — her apartment, on Via del Governo Vecchio, which she had kept partly for professional reasons and partly because she had learned, in the family, never to be without an exit, and old habits were slow to die — when she thought about the girl who had stood at the corner of the Prati street in the rain and calculated the angle and the timing and the speed of the approaching car and had stepped.</p>
+<p>That girl had been very good at her job. She had been precise and controlled and entirely sure of what she was doing and entirely wrong about what it would mean.</p>
+<p>She called Dante. "Where are you?"</p>
+<p>"The foundation," he said. "Why?"</p>
+<p>"Come home early tonight," she said. "I want to cook."</p>
+<p>A pause. "You want to cook," he said, with the quality of a man who had eaten her cooking and had opinions about it.</p>
+<p>"I want to try," she amended. "I want to make the pasta."</p>
+<p>"I'll be home by six," he said. "I'll supervise."</p>
+<p>"You will not supervise," she said. "You will sit at the table and drink wine and say encouraging things."</p>
+<p>"Those are contradictory instructions," he said, but she could hear the warmth in it, the almost-smile.</p>
+<p>She went to his house — their house, she was allowing herself to call it their house — and she bought what she needed and she tried to make the pasta, and it was worse than his, considerably worse, and he sat at the table and drank wine and said encouraging things until approximately the fourth batch, at which point he set down his wine and came to stand behind her and put his hands over hers on the dough and guided her, very patiently and very precisely, through the part she had been getting wrong.</p>
+<p>His hands over her hands. The kitchen warm. The November dark outside. One year.</p>
+<p>"Tell me what you were thinking," he said, "on the street. That night."</p>
+<p>"I was thinking about the mission," she said. "About the timing. About making sure the fall was convincing."</p>
+<p>"And after? After I helped you up?"</p>
+<p>She thought about it. The bar, the brandy, the specific quality of his first attention — the way it had been different from what she had expected, not the response of a powerful man to an obligation but the response of a person to a person.</p>
+<p>"I was thinking that you were not what I had prepared for," she said. "And that this was going to be a problem."</p>
+<p>"How long did it take you to understand how much of a problem?" he said, his mouth at her temple, his hands still guiding hers.</p>
+<p>"Longer than I should have," she said. "Shorter than I wanted to admit."</p>
+<p>He turned her from the dough, flour on her hands and his, and looked at her in the kitchen they had shared for months, in the November that had brought them back to where they started.</p>
+<p>"One year," he said.</p>
+<p>"One year," she agreed.</p>
+<p>"<em>Brava ragazza,</em>" he said softly. "For stepping."</p>
+<p>She laughed. She put her floury hands on either side of his face and kissed him in the kitchen, and the pasta waited, and the wine was open, and Rome was outside doing what Rome did, and it was enough — it was more than enough — it was everything the plan had never accounted for and the only thing that mattered.</p>`
+  },
+  {
+    num:26, title:'What she did not plan for', act:'Act III',
+    content:`<p>The thing she had not planned for — the thing that no briefing and no cover and no seven years of training had prepared her for — was this: being chosen.</p>
+<p>Not used. Not deployed. Not assigned or inherited or valuable by function. Chosen — specifically, deliberately, with full knowledge and ongoing renewal, chosen every morning and every evening and in all the spaces between.</p>
+<p>She thought about this on a December morning when Dante was still asleep and she was at the kitchen window with the first coffee, looking at the garden in the early light. The roses were back to their winter bones. The ivy was the colour of old things. The city beyond the walls was beginning its day in the specific Roman way — not quietly, never quietly, but with a rolling accumulative noise that was somehow also intimate, the sound of a city that has been waking up every morning for so long it has made a particular music of it.</p>
+<p>She had been chosen by a man who had known, from approximately week three, that she was not what she said she was. Who had kept her anyway. Who had spent months preparing for the complications she would bring. Who had sat across from her father in a negotiating room and made the case for her freedom with the precision and authority he brought to everything he had decided mattered.</p>
+<p>She did not know what to do with this, still. She thought she might never entirely know what to do with it — might spend years arriving at it, turning it over, finding new dimensions of it. She thought this was acceptable. She thought the not-knowing-what-to-do-with-it was in fact the appropriate response to something this size.</p>
+<p>He came downstairs at seven. He looked at her at the window and poured his own coffee and came to stand beside her and they looked at the garden together in the December light without speaking, because they had built enough shared language that this was simply possible — standing together in a morning, saying nothing, and the nothing being full.</p>
+<p>"I'm thinking about something," she said eventually.</p>
+<p>"Tell me," he said.</p>
+<p>"About the beginning," she said. "About the girl who stepped in front of your car." She looked at the bare roses. "She thought she had the situation entirely under control. She thought she was the one with the plan."</p>
+<p>"And?" he said.</p>
+<p>"And she was wrong," Valentina said. "The situation was not under her control at all. The situation was —" She paused. "The situation was under the control of something she hadn't accounted for."</p>
+<p>"What hadn't she accounted for?" he asked, with the quality that told her he was interested in the answer and also already knew what it was going to be.</p>
+<p>"That she was capable of this," she said. "Of — staying. Of wanting to stay. Of finding something real in the middle of something she had built to be false and choosing the real thing." She looked at him. "She had accounted for every variable except the possibility that she had a self worth knowing. That underneath the operative and the cover and the seven years there was a person who wanted things. Who was allowed to want things."</p>
+<p>He was looking at her with the full attention, the full warmth.</p>
+<p>"She was always that person," he said. "She simply needed someone to refuse to look at anything else."</p>
+<p>She looked at him. At the man who had refused, from the beginning, to accept the surface — who had looked past the performance and the cover and the careful self-management and had found, and kept finding, the underneath.</p>
+<p>"You are the most inconvenient thing that has ever happened to me," she said.</p>
+<p>"Good," he said. "<em>Piccola.</em>" And put his arm around her at the kitchen window, and they stood in the December morning with the garden below them and the city beyond, and it was the most ordinary and the most extraordinary thing, which was the nature of all the best things.</p>`
+  },
+  {
+    num:27, title:'The question in the garden', act:'Act III',
+    content:`<p>He asked her in the garden on a Sunday in December when the roses were bare and the ivy was the deep green of winter things and the December light was doing the thing it did in Rome at this hour — gold and low and specific, making the walls look like something from a painting of an older city.</p>
+<p>He had been quiet all morning. Not the processing quiet — she knew that one. This was different. This was the quiet of a man who has arrived at something and is deciding the moment.</p>
+<p>She had let him have the morning. She had read in the library and come to the garden at noon with coffee and she had sat across from him and felt the quality of his quiet and said nothing, because she had learned that the right response to his silences was not to fill them.</p>
+<p>At some point he set down what he had been holding — a document, unread — and looked at her across the garden table.</p>
+<p>"I want to ask you something," he said.</p>
+<p>"Ask it," she said.</p>
+<p>"I want you to know that I am asking it knowing everything," he said. "The beginning. The engineering. The mission. All of it." He held her gaze. "And I am asking it because all of it together — the full picture — is what I want. Not despite. Because of." He paused. "The full picture of you is what I want."</p>
+<p>She felt the words land before the question arrived, because the words were the question, in a way — they were the context without which the question would have been incomplete.</p>
+<p>"Valentina," he said. He said her name with everything it had accumulated in fourteen months — the wet street, the bar, the coffee bar, the dinners, the rooftop, the kitchen, the piano at midnight, the April morning and the everything after. "Marry me."</p>
+<p>It was not a question. He was constitutionally incapable of phrasing it as a question — she knew this, had known this for months, that his certainties came out as statements and that this was not arrogance but accuracy, that he only said things he had already verified were true.</p>
+<p>She looked at him across the December garden. She thought about the girl with the plan. She thought about how thoroughly the plan had failed and how completely she did not regret it. She thought about all the words she had learned in his language — <em>piccola, brava ragazza, baby girl, sei mia</em> — and all the words he had learned in hers, and all the words they had built together that didn't exist in any other language, that were simply theirs.</p>
+<p>"You didn't plan for me either," she said.</p>
+<p>"No," he agreed.</p>
+<p>"We are both people who had everything under control," she said.</p>
+<p>"We were," he agreed. "We appear to have lost that."</p>
+<p>"I don't miss it," she said.</p>
+<p>"Neither do I," he said. "Valentina."</p>
+<p>"Yes," she said. "Obviously yes."</p>
+<p>He stood. He came around the table. He took her face in both hands with the gentleness that was the deepest version of everything he was, and he looked at her for a long moment with the expression that was specifically and exclusively hers — the unguarded one, the face beneath all the faces — and then he kissed her in the December garden with the roses bare and the ivy dark and the city beyond the walls going on exactly as it always had, having seen everything and remembered everything, adding this to its impossible archive of ordinary extraordinary human moments.</p>
+<p>When he pulled back, his forehead against hers:</p>
+<p>"You stepped into my car deliberately," he said.</p>
+<p>"Yes," she said.</p>
+<p>"And then you stepped into my life," he said.</p>
+<p>"Also deliberately," she said. "Eventually."</p>
+<p>"Eventually," he agreed. "I'll take eventually." He held her face. "<em>Baby girl.</em> I have been yours since the wet street. I simply took longer to finish working it out."</p>
+<p>She laughed. He watched it happen with the expression. And the December light came through the garden at its specific gold angle and it was enough and it was more than enough and it was everything.</p>`
+  },
+  {
+    num:28, title:'The last thing she planned', act:'Act III',
+    content:`<p>She planned one more thing deliberately. The last one.</p>
+<p>She had thought about this for weeks — how to do it, the right moment, the right version of the truth. She had not been a person who did things without planning since before Naples and she was not going to stop being that person simply because the planning was now in service of love rather than espionage. The skills were the same. The purpose was different. The purpose was, finally, entirely hers.</p>
+<p>She waited until a Sunday morning in January, the fourteenth months of them, when he was in the kitchen making breakfast with the focused attention he brought to things done by hand. She came downstairs. She stood in the doorway. She said his name.</p>
+<p>He turned.</p>
+<p>She held up a small white stick. She looked at him with everything she was — the operative and the woman and the Naples girl and the person who had stepped deliberately into a street one November night and had been walking somewhere unexpected ever since.</p>
+<p>"I'm pregnant," she said.</p>
+<p>He went very still. The specific absolute stillness she had first noticed in a briefing photograph and had spent months learning the difference between. This was not the controlled stillness. This was the stillness of a man who has been stopped completely by something vast.</p>
+<p>"How long have you known?" he said.</p>
+<p>"A week," she said. "I wanted to be certain before I told you." She paused. "I also wanted to decide how I felt before I told you. So you would have the full picture."</p>
+<p>"And how do you feel?" he said.</p>
+<p>"Terrified," she said. "And more certain than I have ever been about anything. Including the wet street." She held his gaze. "I planned the wet street very carefully. I did not plan this at all. And I find that the unplanned version is — " She stopped. "I find that I want it more than I have wanted anything. I find that it feels like the next true thing."</p>
+<p>He crossed the kitchen. He stood before her and he looked at her with the full unguarded expression, the one she had been cataloguing for over a year and still found more than she had words for, and he took her face in his hands.</p>
+<p>"<em>Baby girl,</em>" he said, and the words had new weight now, layered with new meaning — the endearment and the fact simultaneously. His thumb against her cheek. "You came to Rome to destroy my family."</p>
+<p>"Yes," she said.</p>
+<p>"And instead you are going to build one with me," he said.</p>
+<p>She felt the full force of this — the specific impossible arc of it, from the briefing room in Naples to this kitchen in Rome, from the mission to this morning, from the calculated step into the path of his car to this, this, standing in his hands with January light on the kitchen walls and the garden outside and the city beyond and the beginning of something that had no plan and needed none.</p>
+<p>"Yes," she said. "That appears to be what's happening."</p>
+<p>He kissed her temple. Her cheek. The corner of her mouth. He held her with both arms, completely, the way he held things he had decided to keep, and she put her face against his neck and felt his heartbeat — steady, real, entirely his — and she thought: <em>I stepped into his car to ruin him. I could not have known. I could not have known that the ruin was mine, and that it was the best thing that ever happened to me, and that on the other side of the ruin was this — a kitchen, a garden, a man with his arms around me, and the next true thing, beginning.</em></p>`
+  },
+  {
+    num:29, title:'Rome in February', act:'Act III',
+    content:`<p>February Rome was the colour of old silver — cool, particular, the light doing something specific to the stone that summer light didn't do, making the age of the city visible in a way that the better-known seasons obscured.</p>
+<p>She was fifteen weeks along and she had told almost no one, which was partly because she was, constitutionally, a private person, and partly because she was still getting used to the truth of it herself — the way it had changed the daily texture of things, had changed the way she moved through rooms and through the city, had added a dimension to everything she thought and felt and planned that she had not previously had access to.</p>
+<p>Leonardo had been told and had responded by immediately buying an enormous quantity of children's books, which were now in the library, which Dante had looked at with an expression that was exasperation and which was also, underneath, something warmer.</p>
+<p>Her father had been told and had been — she had not expected this, had steeled herself for something difficult, and instead received something she had not known to prepare for. He had been quiet on the phone for a long moment and then he had said, "Your mother would have been glad." And nothing else about it, which was, she understood, the most he knew how to give and which she received as the thing it was.</p>
+<p>She was in the garden on a February Sunday when Dante came out with coffee and sat across from her and said, without preamble: "Tell me what you're thinking."</p>
+<p>"About the future," she said. "About what kind of life — " She paused. "About what I want it to look like. The next version. What we build."</p>
+<p>"And?" he said.</p>
+<p>"I want it to be honest," she said. "I want the things we build to be built on what's actually true. Not on what's strategic or useful or what serves someone else's agenda." She looked at the garden. "I want to be a person my child recognises as themselves. Not a function. Not a role. A person."</p>
+<p>He was quiet for a moment. "You are already that person," he said. "You have been that person since —" He thought about it. "Since the moment you decided not to give them Ferrante. That was the moment you became someone who chose themselves over the function."</p>
+<p>"January," she said.</p>
+<p>"January," he agreed. "You chose yourself in January. Everything since then has been the life you were building toward."</p>
+<p>She looked at him across the February garden. At the man she had come to Rome to destroy and had instead, in the specific ruins of that plan, found her way home.</p>
+<p>"I love you," she said. Simply, because some things required simplicity.</p>
+<p>"I know," he said. He refilled her coffee. He looked at her with the expression she had named, finally, late one night in November when she had been trying to describe him to himself and had found the word: <em>devoted.</em> The expression was devotion — not the performed kind, not the stated kind, but the kind that lived in the body, in the choices made, in the staying and the building and the daily choosing.</p>
+<p>"<em>Ti amo,</em>" he said. I love you. In Italian, because some things were truest in the first language. "I loved you before I knew I did. I will love you considerably past the point where it becomes inconvenient."</p>
+<p>"It's already inconvenient," she said.</p>
+<p>"Yes," he said. "And I find I don't mind." He picked up his coffee. "Tell me what else you're thinking about the future."</p>
+<p>She told him. She told him everything — the things she was afraid of and the things she wanted and the version of the next life she was building in her head. He listened with the complete attention. He added things. He pushed back on two and agreed with the rest and built on the rest. They talked through the February morning in the garden and the coffee went cold and neither of them noticed.</p>
+<p>This was the future. This was already the future — two people in a garden, planning, disagreeing, agreeing, building something together in the specific collaborative way of people who have decided that the thing they are building is worth the building.</p>
+<p>She thought she could do this for a very long time. She thought she intended to.</p>`
+  },
+  {
+    num:30, title:'The last page', act:'Act III',
+    content:`<p>Here is what the mission did not account for.</p>
+<p>The mission was precise. It was built by intelligent people with significant resources and years of experience and a thorough dossier on the target. It accounted for his professional patterns, his social habits, his known vulnerabilities, his history. It selected and trained and prepared the right operative for the specific requirements of the job. It was, by any professional measure, an extremely well-constructed plan.</p>
+<p>The mission did not account for the fact that Dante Ricci, in the private interior of himself — the part no dossier reaches, the part that only proximity reveals — was the kind of person who left lamps on. Who made pasta from scratch because his father had. Who played piano at midnight to an empty room. Who carried the city he loved in his body like a second language. Who paid attention — complete, specific, unhurried attention — to the things he had decided mattered, and who, once he had decided something mattered, did not undecide.</p>
+<p>The mission did not account for what it would do to a woman to be the thing that mattered.</p>
+<p>There is a house in Rome — an old townhouse near Piazza Navona, on a street that has been the same street for four hundred years — with a garden inside it. The garden has roses and ivy and a well in the corner and things that grow without being asked. In the house there is a library that has been catalogued and loved and that smells, in the right light at the right angle, of old paper and the particular dust of accumulated knowledge, which is one of the finest smells in the world.</p>
+<p>In the library there is a desk by the window. On the desk there is a notebook — not a mission log, not a report, not a document serving any purpose external to itself. A notebook filled with observations. The handwriting alternates: his, controlled and angular; hers, smaller and more precise. A joint catalogue of things they have found worth keeping. Fragments. Moments. The ongoing record of two people building a language together.</p>
+<p>On a March morning — sixteen months after a wet street in November, eight months after a garden in April, three months after a December Sunday with bare roses — she comes downstairs to the kitchen and finds him at the window with coffee, looking at the garden where the first spring things are beginning, where the roses have begun their return.</p>
+<p>He hears her on the stairs and turns before she reaches the kitchen. He always knows when she is coming — has always known, she suspects, even before she arrived, in whatever way certain people are known to each other before the meeting.</p>
+<p>He pours a second cup. He sets it where she will find it. She comes into the kitchen and picks it up and stands beside him at the window and they look at the garden in the March morning light together.</p>
+<p>Below the window, the roses are coming back. Above the window, the city is doing what it has always done. In the room beside the kitchen, in a small furniture arrangement that did not exist six months ago, a crib waits with the patient certainty of things that are ready.</p>
+<p>"She'll be here soon," he says, which is how he says things he is certain of — simply, as facts.</p>
+<p>"She will," Valentina agrees.</p>
+<p>He puts his arm around her. She leans into him. The coffee is good and the garden is waking up and the city is moving and there is no mission and there is no cover and there is no version of herself she is managing or performing or holding at a professional distance from the truth.</p>
+<p>There is only this: a kitchen, a garden, a man with his arm around her, and the full weight of a life she did not plan and would not trade — not for any outcome, not for any objective, not for all the completed missions in all the seven years that came before the wet street and the deliberate fall and the dark eyes that noticed everything and kept what they found.</p>
+<p>She stepped into his path to ruin him.</p>
+<p>She found, instead, herself.</p>
+<p>The city holds them. The morning goes on. The roses open.</p>
+<p><em>— Fine —</em></p>`
+  }
+];
+
+let current = 0;
+let readChs = JSON.parse(localStorage.getItem('totd2_read') || '[]');
+
+function renderApp() {
+  document.getElementById('avail-count').textContent = chapters.length + ' chapters';
+  const maxRead = readChs.length ? Math.max(...readChs) : 0;
+  const pct = Math.round((maxRead / TOTAL) * 100);
+  document.getElementById('prog-fill').style.width = pct + '%';
+  document.getElementById('prog-pct').textContent = maxRead + ' of ' + TOTAL + ' chapters read';
+  const container = document.getElementById('ch-container');
+  container.innerHTML = '';
+  chapters.forEach((ch, i) => {
+    const item = document.createElement('div');
+    item.className = 'chi';
+    item.innerHTML = `<span class="chn">${ch.act} &nbsp;·&nbsp; ${String(ch.num).padStart(2,'0')}</span><span class="cht">${ch.title}</span><span class="chs av">Read</span>`;
+    item.onclick = () => openCh(i);
+    container.appendChild(item);
+  });
+}
+
+function openCh(idx) {
+  current = idx;
+  const ch = chapters[idx];
+  if (!readChs.includes(ch.num)) { readChs.push(ch.num); localStorage.setItem('totd2_read', JSON.stringify(readChs)); }
+  document.getElementById('cover').style.display = 'none';
+  document.getElementById('chapter-list').style.display = 'none';
+  document.getElementById('reader').style.display = 'block';
+  window.scrollTo(0,0);
+  document.getElementById('rnav-title').textContent = ch.title;
+  document.getElementById('prev-btn').disabled = idx === 0;
+  document.getElementById('next-btn').disabled = idx >= chapters.length - 1;
+  document.getElementById('rcontent').innerHTML = `
+    <div class="chdr">
+      <p class="chey">${ch.act} &nbsp;·&nbsp; Chapter ${ch.num}</p>
+      <h2 class="chhd">${ch.title}</h2>
+      <p class="chorn">&#9632; &nbsp; &#9632; &nbsp; &#9632;</p>
+    </div>
+    <div class="chbody">${ch.content}</div>
+    <div class="chend">
+      <span class="orn">&#9632; &nbsp; &#9632; &nbsp; &#9632;</span>
+      <div class="rbnav">
+        <button class="rbbtn" onclick="prevCh()" ${idx===0?'disabled':''}>&#8592; Previous</button>
+        <button class="rbbtn" onclick="nextCh()" ${idx>=chapters.length-1?'disabled':''}>Next &#8594;</button>
+      </div>
+    </div>`;
+  const c = document.getElementById('rcontent');
+  c.classList.remove('fade-in'); void c.offsetWidth; c.classList.add('fade-in');
+}
+
+function showCover() {
+  document.getElementById('reader').style.display = 'none';
+  document.getElementById('cover').style.display = 'flex';
+  document.getElementById('chapter-list').style.display = 'block';
+  renderApp(); window.scrollTo(0,0);
+}
+
+function prevCh() { if (current > 0) openCh(current - 1); }
+function nextCh() { if (current < chapters.length - 1) openCh(current + 1); }
+
+renderApp();
+</script>
+</body>
+</html>
